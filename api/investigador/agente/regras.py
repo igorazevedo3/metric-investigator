@@ -16,6 +16,9 @@ class Regras:
 
     variacao_minima_pct: float = 5.0
     peso_minimo_pct: float = 25.0
+    # A interseção fica toda com a causa maior, e o peso da segunda já vem descontado.
+    # Exigir os mesmos 25% descartava contribuintes reais (casos d07 e d08).
+    peso_minimo_contribuinte_pct: float = 15.0
     explicado_minimo_pct: float = 60.0
     fora_dentro_maximo: float = 0.5  # mudança fora do segmento / mudança dentro dele
     mix_minimo_pct: float = 15.0  # quanto a participação precisa mudar em uma causa de mix
@@ -101,7 +104,7 @@ def avaliar(
                 juntas = analises.medir_contribuicao(metrica, base, atual, [*aceitas, segmento])
                 provas.append(juntas)
                 peso = peso_de(juntas, segmento)
-                if peso < regras.peso_minimo_pct:
+                if peso < regras.peso_minimo_contribuinte_pct:
                     motivo = "ja_explicada"
         except ErroDeAnalise:
             motivo, provas, etapa = "nao_testavel", [], None

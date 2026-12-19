@@ -53,13 +53,25 @@ def problemas_do_rascunho(
             if ident not in evidencias or chave not in evidencias[ident].valores:
                 problemas.append(f"A referência {{{{{ident}.{chave}}}}} não existe.")
         for numero in numeros_escritos(texto, permitidos):
-            problemas.append(f"'{numero}' foi escrito direto no texto. Use uma referência.")
+            trecho = _em_volta(texto, numero)
+            problemas.append(
+                f"'{numero}' foi escrito direto no texto, em \"{trecho}\". Use uma referência."
+            )
     citadas = {c.hipotese_id for c in rascunho.causas}
     if citadas != causas:
         problemas.append(
             f"As causas devem ser exatamente {sorted(causas)}, e o texto trouxe {sorted(citadas)}."
         )
     return list(dict.fromkeys(problemas))
+
+
+def _em_volta(texto: str, numero: str) -> str:
+    """O trecho, para o LLM localizar o erro. '1' sozinho não diz que o problema era 'H1'."""
+    limpo = REFERENCIA.sub("…", texto)
+    achado = re.search(rf"\S*{re.escape(numero)}\S*", limpo)
+    if achado is None:
+        return numero
+    return limpo[max(0, achado.start() - 20) : achado.end() + 20].strip()
 
 
 def formatar(chave: str, valor: Valor, idioma: Idioma) -> str:

@@ -73,7 +73,7 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 ### Onda 4: Evals
 
 **Objetivo:** saber se o agente é bom e se supera uma chamada simples ao LLM.
-**Superfície:** `evals/`; ajustes em prompts e limites de `api/agente/`.
+**Superfície:** `evals/`; ajustes em prompts e limites de `api/agente/`. Ampliada em 2026-12-19, com aprovação do Igor, para `agente/texto.py`, `api/pyproject.toml`, `scripts/verify.sh` e `especificacao.md`.
 
 - [ ] Os 25 casos seguem a distribuição da especificação, com 10 reservados.
 - [ ] Um comando roda os casos e grava acerto, rastreabilidade, falsa certeza, custo e tempo.

@@ -1,6 +1,6 @@
 """Instruções ao LLM. Mudou aqui, mude a VERSAO: ela vai para o trace e para os evals."""
 
-VERSAO = "2026-12-19.3"
+VERSAO = "2026-12-19.4"
 
 REGRAS_GERAIS = """Você investiga por que uma métrica de negócio mudou.
 Você decide o que investigar e explica. Você nunca calcula: todo número vem das ferramentas.
@@ -35,11 +35,13 @@ Regra absoluta: não escreva nenhum número, data, porcentagem ou quantidade, ne
 Para citar um valor, use a referência exata da lista, por exemplo {{{{E1.variacao_pct}}}}.
 As referências já incluem sinal e unidade. Escreva "variação de {{{{E1.variacao_pct}}}}" e nunca
 "caiu {{{{E1.variacao_pct}}}}", "queda de" ou "pontos percentuais" ao lado da referência.
+Nunca cite no texto códigos como H1 ou E1 fora das chaves: a pessoa não os vê.
 - titulo: a conclusão em uma frase curta, sem referências.
 - resumo: de uma a três frases, com a mudança total e a causa provável.
 - causas: uma entrada para cada causa listada, com o peso dela na mudança total, a evidência que a
   sustenta, a etapa do funil e, se houver, o evento que coincide. Diga "causa provável" e nunca
   afirme prova.
+  Em hipotese_id, copie o código da causa exatamente como recebido, por exemplo H1.
 - proximos_passos: de uma a três ações para confirmar ou corrigir."""
 
 IDIOMAS = {"pt": "português do Brasil", "en": "inglês"}

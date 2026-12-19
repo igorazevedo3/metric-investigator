@@ -164,7 +164,7 @@ async def test_numero_escrito_pelo_llm_e_corrigido_uma_vez() -> None:
     )
     fim = await investigar(modelo)
     assert fim["relatorio"].desfecho == "causa_encontrada"
-    assert "'18' foi escrito direto" in modelo.recebido["redigir"][1]
+    assert "'18' foi escrito direto no texto, em \"Caiu 18%.\"" in modelo.recebido["redigir"][1]
 
 
 async def test_segunda_reprovacao_encerra_como_inconclusivo() -> None:

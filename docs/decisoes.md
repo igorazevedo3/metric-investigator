@@ -22,3 +22,10 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 3 | Claude | Limite de 30 chamadas ao LLM por investigação, não 20 | Duas rodadas com 5 hipóteses passam de 20. O uso medido ficou entre 7 e 13 |
 | 2026-12-19 | 3 | Claude | O estado salvo só reconstrói tipos de uma lista | Versões futuras do LangGraph vão bloquear tipos não registrados |
 | 2026-12-19 | 3 | Igor | Aprovou ampliar a superfície da onda e incluir a origem `descoberta` no contrato | O agente precisou de mudanças em 4 arquivos fora de `agente/` |
+| 2026-12-19 | 4 | Claude | Casos e gabarito versionados antes da primeira execução dos evals | O histórico do Git mostra que o gabarito não foi ajustado ao resultado |
+| 2026-12-19 | 4 | Claude | Contribuinte exige 15% de peso depois do desconto da sobreposição, não 25% | Segunda causa real era descartada em 2 dos 15 casos |
+| 2026-12-19 | 4 | Claude | Modelo `gpt-6-luna` mantido | 45 de 45 acertos, contra 44 de 45 do `gpt-6.1-terra`, que custa 13 vezes mais |
+| 2026-12-19 | 4 | Claude | Intervalo de confiança conta casos, não repetições | Repetir o mesmo caso não aumenta a amostra |
+| 2026-12-19 | 4 | Claude | Base simples recebe os períodos certos, os cálculos prontos e as mesmas regras | Uma comparação com base fraca não provaria nada |
+| 2026-12-19 | 4 | Igor | Aprovou ampliar a superfície da onda | O gate não cobriria `evals/` sem mudar o `verify.sh` e a configuração de testes |
+| 2026-12-19 | 4 | Igor | Apontou que a saída dos evals não atendia o esperado no roteiro | Revelou que a saída não dizia qual sistema rodou e que a chamada única podia responder um segmento em branco, o que deixava a comparação injusta |

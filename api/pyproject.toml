@@ -35,6 +35,7 @@ package = false
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = [".", ".."]  # ".." dá acesso a evals/
 markers = ["postgres: exige DATABASE_URL de um Postgres real"]
 
 [tool.ruff]
@@ -45,4 +46,6 @@ select = ["E", "F", "I", "B", "UP", "ASYNC"]
 
 [tool.mypy]
 strict = true
-files = ["main.py", "investigador", "tests"]
+files = ["main.py", "investigador", "tests", "../evals"]
+mypy_path = "$MYPY_CONFIG_FILE_DIR:$MYPY_CONFIG_FILE_DIR/.."
+explicit_package_bases = true

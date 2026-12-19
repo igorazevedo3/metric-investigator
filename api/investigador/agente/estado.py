@@ -62,7 +62,7 @@ class Avaliacao(Contrato):
 
 
 class TextoCausa(BaseModel):
-    hipotese_id: str
+    hipotese_id: str = Field(description="Código da causa, copiado da entrada, como H1")
     explicacao: str
 
 

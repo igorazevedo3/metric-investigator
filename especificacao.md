@@ -90,7 +90,7 @@ Usando pesos médios dos dois períodos, a soma dos efeitos é igual à mudança
 ### 4.2 Regras de decisão [P]
 
 - **Mudança relevante:** pelo menos 5% em termos relativos e fora da faixa observada nas semanas anteriores equivalentes.
-- **Hipótese sustentada:** explica pelo menos 25% da mudança, na mesma direção, e começa em data compatível.
+- **Hipótese sustentada:** explica pelo menos 25% da mudança, na mesma direção, e começa em data compatível. Uma contribuinte também precisa manter pelo menos 15% depois de descontada a sobreposição com a causa maior.
 - **Causa encontrada:** as causas sustentadas explicam juntas pelo menos 60%. Abaixo disso, inconclusivo.
 - **Causa principal:** a de maior peso. As demais, até duas, são contribuintes.
 - **Queda concentrada:** a mudança fora do segmento precisa ser bem menor que dentro dele. Sem isso, um segmento com muito tráfego "explicaria" qualquer queda geral. Limite inicial: a mudança fora é no máximo metade da de dentro.
