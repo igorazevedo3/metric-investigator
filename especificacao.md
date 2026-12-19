@@ -134,14 +134,14 @@ O progresso chega por SSE, com eventos tipados: `etapa`, `hipoteses`, `evidencia
 
 ## 6. Proteções da demo
 
-- **Uma execução por pessoa:** cookie assinado e hash com segredo do IP. O IP puro nunca é gravado.
+- **Uma execução por pessoa a cada 24 horas:** cookie assinado e hash com segredo do IP. O IP puro nunca é gravado.
 - **Sem corrida:** a execução é reservada antes da primeira chamada paga e confirmada ao gerar as hipóteses. Recusa por escopo devolve a reserva.
 - **Reformulação:** até 3 tentativas por pessoa.
-- **Teto diário:** 30 execuções **[P]**, além do hard limit no projeto da OpenAI, que não é instantâneo.
+- **Teto diário:** 30 execuções e 90 perguntas, contando as recusadas **[P]**, nas últimas 24 horas, além do hard limit no projeto da OpenAI, que não é instantâneo.
 - **Teto atingido:** a pessoa vê o motivo e segue para os exemplos gravados.
 - **Manipulação:** pergunta e hipótese são tratadas como dado, com tamanho limitado. As ferramentas só leem dados de exemplo, e nenhum segredo entra no prompt.
-- **Retenção:** investigações expiram em 24 horas **[P]**. A tela avisa que a pergunta é registrada no LangSmith.
-- **No clone:** limites de visitante desligados por padrão.
+- **Retenção:** investigações expiram em 24 horas. O conteúdo é apagado do banco na próxima investigação iniciada depois disso. A tela avisa que a pergunta é registrada no LangSmith.
+- **No clone:** limites de visitante desligados por padrão. Publicado na Vercel, ligados por padrão.
 
 Limitações conhecidas: trocar de rede e navegador burla o limite, e pessoas na mesma rede o compartilham.
 

@@ -84,7 +84,7 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 ### Onda 5: API e proteções
 
 **Objetivo:** expor o agente sem expor a chave nem o orçamento.
-**Superfície:** `api/rotas/`, `api/limites/`, testes correspondentes.
+**Superfície:** `api/rotas/`, `api/limites/`, testes correspondentes. Ampliada em 2026-12-19, com aprovação do Igor, para `app.py`, `config.py`, `armazenamento.py`, `preparar.py`, `.env.example`, docs e a remoção de `prova.py`.
 
 - [ ] A segunda execução da mesma pessoa é recusada com motivo legível.
 - [ ] Duas requisições simultâneas consomem uma única execução.

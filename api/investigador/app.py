@@ -2,21 +2,40 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+import logging
+from collections.abc import Callable
 
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from investigador.agente.modelo import Modelo, ModeloLangChain
 from investigador.config import Config
-from investigador.prova import criar_rotas
+from investigador.limites import Limites
+from investigador.rotas import ERROS, criar_rotas
+
+logger = logging.getLogger(__name__)
 
 
-def criar_app(config: Config) -> FastAPI:
+def criar_app(
+    config: Config,
+    criar_modelo: Callable[[], Modelo] = ModeloLangChain,
+    limites: Limites | None = None,
+) -> FastAPI:
     app = FastAPI(title="Metric Investigator")
 
     @app.get("/api/saude")
     async def saude() -> dict[str, str]:
         return {"status": "ok"}
 
-    if config.prova_ativa:
-        app.include_router(criar_rotas(config))
+    @app.exception_handler(Exception)
+    async def inesperado(request: Request, erro: Exception) -> JSONResponse:
+        """Banco fora do ar ou configuração errada: o motivo fica no log, não na resposta."""
+        logger.error("falha em %s", request.url.path, exc_info=erro)
+        _, pt, en = ERROS["falha"]
+        detalhe = {"codigo": "falha", "mensagem": {"pt": pt, "en": en}}
+        return JSONResponse({"detail": detalhe}, status_code=500)
+
+    app.include_router(criar_rotas(config, criar_modelo, limites))
     return app
 
 

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
+from pathlib import Path
+from threading import Lock
 from urllib.parse import urlsplit
 
 import aiosqlite
@@ -55,7 +58,7 @@ def _validar(url: str) -> None:
 
 
 @asynccontextmanager
-async def _conectar(config: Config) -> AsyncIterator[AsyncConnection[DictRow]]:
+async def conectar_postgres(config: Config) -> AsyncIterator[AsyncConnection[DictRow]]:
     assert config.database_url is not None
     _validar(config.database_url)
     conexao = await AsyncConnection.connect(
@@ -68,26 +71,26 @@ async def _conectar(config: Config) -> AsyncIterator[AsyncConnection[DictRow]]:
         yield conexao
 
 
+_preparando = Lock()
+
+
+def preparar_sqlite(caminho: Path) -> None:
+    """Liga o modo WAL antes de haver duas conexões: a troca falha se outra já estiver usando."""
+    with _preparando:
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(caminho, timeout=10)) as arquivo:
+            arquivo.execute("pragma journal_mode = wal")
+
+
 @asynccontextmanager
 async def abrir_checkpointer(config: Config) -> AsyncIterator[BaseCheckpointSaver[str]]:
     """Abre uma conexão por requisição, porque a função da Vercel pode congelar entre elas."""
     if config.database_url:
-        async with _conectar(config) as conexao:
+        async with conectar_postgres(config) as conexao:
             yield AsyncPostgresSaver(conexao, serde=_serializador())
     else:
-        config.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
+        preparar_sqlite(config.sqlite_path)
         async with aiosqlite.connect(config.sqlite_path) as arquivo:
             salvador = AsyncSqliteSaver(arquivo, serde=_serializador())
             await salvador.setup()
             yield salvador
-
-
-async def preparar(config: Config) -> None:
-    """Cria o schema e as tabelas do Postgres. O SQLite se prepara sozinho ao abrir."""
-    if not config.database_url:
-        return
-    async with _conectar(config) as conexao:
-        await conexao.execute(
-            sql.SQL("create schema if not exists {}").format(sql.Identifier(config.schema))
-        )
-        await AsyncPostgresSaver(conexao).setup()
