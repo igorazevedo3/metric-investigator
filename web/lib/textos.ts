@@ -144,7 +144,7 @@ const pt = {
     passos: 'Próximos passos',
     verConta: 'Ver a conta',
     todas: 'Todas as análises feitas',
-    uso: { chamadas: 'chamadas ao LLM', tokens: 'tokens', segundos: 'segundos' },
+    uso: { chamadas: 'chamadas ao LLM', segundos: 'segundos' },
     limite:
       'O agente mostra onde a mudança se concentra e o que coincide com ela. É evidência, não prova.',
   },
@@ -432,7 +432,7 @@ const en: Textos = {
     passos: 'Next steps',
     verConta: 'See the math',
     todas: 'Every analysis performed',
-    uso: { chamadas: 'LLM calls', tokens: 'tokens', segundos: 'seconds' },
+    uso: { chamadas: 'LLM calls', segundos: 'seconds' },
     limite:
       'The agent shows where the change concentrates and what coincides with it. That is evidence, not proof.',
   },
