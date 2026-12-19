@@ -1,0 +1,42 @@
+[project]
+name = "metric-investigator-api"
+version = "0.1.0"
+description = "Agente que investiga por que uma métrica de negócio mudou"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168.3",
+    "langgraph>=1.3.5",
+    "langgraph-checkpoint-postgres>=3.3.0",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+    "langsmith>=0.18.0",
+    "psycopg[binary]>=3.3.10",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["postgres: exige DATABASE_URL de um Postgres real"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+
+[tool.mypy]
+strict = true
+files = ["main.py", "investigador", "tests"]
