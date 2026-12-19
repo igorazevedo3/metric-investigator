@@ -21,6 +21,8 @@ type Caso = IdExemplo | 'sua'
 /** Pausa curta antes de cada resposta gravada, para a troca de mensagens ser percebida. */
 const PAUSA = 700
 const FORMULARIO = 'revisao'
+/** Tempo mínimo com a revisão à vista. Sem ele, um clique duplo em Enviar aprovaria tudo. */
+const MINIMO_REVISAO = 600
 
 const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -85,6 +87,11 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
   const revisando = sua && ultimo === 'suspeitas' && estado.fase === 'aguardando'
   const acabou = comecou && n > 0 && !proximo
 
+  const revisaoDesde = useRef(0)
+  useEffect(() => {
+    if (revisando) revisaoDesde.current = performance.now()
+  }, [revisando])
+
   const contexto: Contexto = {
     textos,
     idioma,
@@ -129,6 +136,14 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
   function enviar() {
     if (esperando || !proximo) return
     ir(n + 1, sua ? 0 : PAUSA)
+  }
+
+  // O botão nunca é do tipo submit: ele vira "Testar" durante o clique em "Enviar", e o
+  // navegador enviaria o formulário nesse mesmo clique, sem a pessoa ver as suspeitas.
+  function aprovar() {
+    if (performance.now() - revisaoDesde.current < MINIMO_REVISAO) return
+    const formulario = document.getElementById(FORMULARIO)
+    if (formulario instanceof HTMLFormElement) formulario.requestSubmit()
   }
 
   async function investigar(pedido: { cenario: string; pergunta: string }) {
@@ -332,12 +347,11 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
                 <div className="caixa">
                   <span id="proxima">{fala(proximo)}</span>
                   <button
-                    type={revisando ? 'submit' : 'button'}
-                    form={revisando ? FORMULARIO : undefined}
+                    type="button"
                     className="principal"
                     aria-describedby="proxima"
                     aria-disabled={esperando}
-                    onClick={revisando ? undefined : enviar}
+                    onClick={revisando ? aprovar : enviar}
                   >
                     {revisando ? t.testar : n === 0 ? t.perguntar : t.enviar}
                   </button>

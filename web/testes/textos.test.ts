@@ -124,3 +124,10 @@ test('eventos partidos no meio chegam inteiros', async () => {
     { tipo: 'erro', dados: { codigo: 'falha' } },
   ])
 })
+
+test('só um clique próprio aprova as suspeitas', () => {
+  // Um botão que vira submit durante o clique em Enviar aprova antes de a pessoa ver a lista.
+  const conversa = ler('../componentes/Conversa.tsx')
+  assert.doesNotMatch(conversa, /['"]submit['"]/)
+  assert.match(conversa, /onClick=\{revisando \? aprovar : enviar\}/)
+})

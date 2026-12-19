@@ -50,3 +50,4 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 6 | Igor | Detalhes técnicos recolhidos por padrão, com um modo técnico que abre um painel lateral | A história não fica poluída, e quem avalia tecnicamente vê tudo |
 | 2026-12-19 | 6 | Claude | O texto das histórias fica separado e não contém números | Um teste confere que ele cobre tudo o que foi gravado, e os números continuam vindo das evidências |
 | 2026-12-19 | 6 | Claude | Ao vivo, a pessoa avança no ritmo dela enquanto o agente trabalha | A resposta entra no espaço já reservado, sem mover a página |
+| 2026-12-19 | 6 | Igor | Encontrou no teste: a investigação ao vivo aprovava as suspeitas sozinha | O botão Enviar virava Testar durante o mesmo clique. Agora a aprovação exige um clique próprio, e um clique duplo não aprova |
