@@ -93,8 +93,8 @@ def _ler_csv(caminho: Path, texto: list[str]) -> pd.DataFrame:
     except ValueError as erro:  # inclui UnicodeDecodeError e ParserError
         raise ErroDeDados(
             [
-                f"{caminho.name} não é um CSV válido. Se veio do Excel ou do Numbers, não use Salvar: "
-                "Exporte como CSV (UTF-8)."
+                f"{caminho.name} não é um CSV válido. Se veio do Excel ou do Numbers, "
+                "não use Salvar: Exporte como CSV (UTF-8)."
             ]
         ) from erro
     if len(tabela.columns) == 1 and ";" in str(tabela.columns[0]):

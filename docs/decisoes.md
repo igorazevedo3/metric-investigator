@@ -15,3 +15,9 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 2 | Claude | Cenários em `api/cenarios/`, não em `dados/` na raiz | A Vercel só empacota o que está na raiz do serviço `api/` |
 | 2026-12-19 | 2 | Claude | Ferramentas informam a mudança fora do segmento | Na queda geral, mobile tem 56,5% do peso sem ser a causa |
 | 2026-12-19 | 2 | Claude | Interseção de duas causas fica com a de maior peso isolado | Evita contar a mesma queda duas vezes |
+| 2026-12-19 | 3 | Igor | Encontrou o erro do validador com planilha salva como `.csv` | Testou com um arquivo real, caso que os testes não previam |
+| 2026-12-19 | 3 | Claude | Campo `no_escopo` renomeado para `dentro_do_escopo` | O LLM recusava perguntas válidas: "no" soava como negação em inglês |
+| 2026-12-19 | 3 | Claude | Quem redige não recebe o peso isolado das causas | O texto citou 43,4% quando o peso real era 29%: número verdadeiro em frase errada |
+| 2026-12-19 | 3 | Claude | Hipótese é julgada no próprio segmento. Achado do teste vira hipótese à parte, com a origem `descoberta` | O teste trocava a hipótese aprovada pela pessoa. **Muda um contrato congelado** |
+| 2026-12-19 | 3 | Claude | Limite de 30 chamadas ao LLM por investigação, não 20 | Duas rodadas com 5 hipóteses passam de 20. O uso medido ficou entre 7 e 13 |
+| 2026-12-19 | 3 | Claude | O estado salvo só reconstrói tipos de uma lista | Versões futuras do LangGraph vão bloquear tipos não registrados |

@@ -6,13 +6,38 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
+import aiosqlite
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from psycopg import AsyncConnection, sql
 from psycopg.rows import DictRow, dict_row
+from pydantic import BaseModel
 
+from investigador.agente.estado import Avaliacao, Rascunho, Relatorio, Teste, TextoCausa, Uso
 from investigador.config import Config
+from investigador.contratos import Causa, Evidencia, Hipotese, Periodo, Segmento
+
+# Só estes tipos são reconstruídos a partir do banco. Os demais são recusados.
+TIPOS_DO_ESTADO: list[type[BaseModel]] = [
+    Avaliacao,
+    Causa,
+    Evidencia,
+    Hipotese,
+    Periodo,
+    Rascunho,
+    Relatorio,
+    Segmento,
+    Teste,
+    TextoCausa,
+    Uso,
+]
+
+
+def _serializador() -> JsonPlusSerializer:
+    permitidos = [(t.__module__, t.__name__) for t in TIPOS_DO_ESTADO]
+    return JsonPlusSerializer(allowed_msgpack_modules=permitidos)
 
 
 class ErroDeConfiguracao(RuntimeError):
@@ -48,10 +73,11 @@ async def abrir_checkpointer(config: Config) -> AsyncIterator[BaseCheckpointSave
     """Abre uma conexão por requisição, porque a função da Vercel pode congelar entre elas."""
     if config.database_url:
         async with _conectar(config) as conexao:
-            yield AsyncPostgresSaver(conexao)
+            yield AsyncPostgresSaver(conexao, serde=_serializador())
     else:
         config.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
-        async with AsyncSqliteSaver.from_conn_string(str(config.sqlite_path)) as salvador:
+        async with aiosqlite.connect(config.sqlite_path) as arquivo:
+            salvador = AsyncSqliteSaver(arquivo, serde=_serializador())
             await salvador.setup()
             yield salvador
 
