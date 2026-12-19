@@ -2,7 +2,7 @@
 
 Especificação: `especificacao.md` (aprovada em 2026-12-19). Desenho: `desenho-fluxo-v2.md`.
 
-**Status:** aguardando aprovação da decomposição. Nenhum código escrito.
+**Status:** ondas 1 a 6 publicadas em 2026-12-19. A onda 7 está na última PR.
 
 ## 1. Como cada onda funciona
 
@@ -39,12 +39,12 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 **Objetivo:** provar que o desenho roda na Vercel antes de investir no agente.
 **Superfície:** raiz do repositório, `api/`, `web/` (mínimo), `scripts/`, `docs/`.
 
-- [ ] Um grafo de 3 etapas transmite eventos em tempo real na URL da Vercel.
-- [ ] Ele pausa, a função encerra e uma nova requisição retoma do mesmo ponto, com o estado no Supabase.
-- [ ] O mesmo teste passa localmente com SQLite, sem `DATABASE_URL`.
-- [ ] As tabelas ficam em schema próprio, fora do `public`.
-- [ ] Um trace da execução aparece no LangSmith.
-- [ ] `./scripts/verify.sh` passa local e no GitHub Actions.
+- [x] Um grafo de 3 etapas transmite eventos em tempo real na URL da Vercel.
+- [x] Ele pausa, a função encerra e uma nova requisição retoma do mesmo ponto, com o estado no Supabase.
+- [x] O mesmo teste passa localmente com SQLite, sem `DATABASE_URL`.
+- [x] As tabelas ficam em schema próprio, fora do `public`.
+- [x] Um trace da execução aparece no LangSmith.
+- [x] `./scripts/verify.sh` passa local e no GitHub Actions.
 
 **Pontos de atenção:** Services da Vercel está em Beta, e o pooler perde configurações de sessão entre transações, o que afeta a escolha do schema. Se Services falhar, usar dois projetos na Vercel. Se o pooler falhar, testar o Session pooler.
 
@@ -53,68 +53,68 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 **Objetivo:** ter números corretos antes de envolver um LLM.
 **Superfície:** `dados/`, `api/analise/`, testes correspondentes.
 
-- [ ] O gerador cria o mesmo cenário para a mesma semente.
-- [ ] As 6 ferramentas retornam evidências com ID, parâmetros e valores.
-- [ ] A soma dos efeitos taxa e mix é igual à mudança total, com tolerância de 1e-9.
-- [ ] Com duas causas plantadas e sobrepostas, a soma dos pesos não passa da mudança explicada.
-- [ ] O validador aponta coluna ausente, data inválida, contagem negativa e histórico curto.
+- [x] O gerador cria o mesmo cenário para a mesma semente.
+- [x] As 6 ferramentas retornam evidências com ID, parâmetros e valores.
+- [x] A soma dos efeitos taxa e mix é igual à mudança total, com tolerância de 1e-9.
+- [x] Com duas causas plantadas e sobrepostas, a soma dos pesos não passa da mudança explicada.
+- [x] O validador aponta coluna ausente, data inválida, contagem negativa e histórico curto.
 
 ### Onda 3: Agente
 
 **Objetivo:** investigar um cenário do início ao fim pelo terminal.
 **Superfície:** `api/agente/`, testes correspondentes. Ampliada em 2026-12-19, com aprovação do Igor, para `analise/ferramentas.py`, `armazenamento.py`, `contratos.py` e `dados/base.py`.
 
-- [ ] Um cenário de causa única chega a `causa_encontrada` com o segmento correto.
-- [ ] Os 6 desfechos têm teste com LLM simulado.
-- [ ] Um relatório com número sem evidência é reprovado pelo verificador.
-- [ ] A segunda reprovação encerra como `inconclusivo`.
-- [ ] Atingir o limite de chamadas encerra com resultado parcial, sem exceção.
+- [x] Um cenário de causa única chega a `causa_encontrada` com o segmento correto.
+- [x] Os 6 desfechos têm teste com LLM simulado.
+- [x] Um relatório com número sem evidência é reprovado pelo verificador.
+- [x] A segunda reprovação encerra como `inconclusivo`.
+- [x] Atingir o limite de chamadas encerra com resultado parcial, sem exceção.
 
 ### Onda 4: Evals
 
 **Objetivo:** saber se o agente é bom e se supera uma chamada simples ao LLM.
 **Superfície:** `evals/`; ajustes em prompts e limites de `api/agente/`. Ampliada em 2026-12-19, com aprovação do Igor, para `agente/texto.py`, `api/pyproject.toml`, `scripts/verify.sh` e `especificacao.md`.
 
-- [ ] Os 25 casos seguem a distribuição da especificação, com 10 reservados.
-- [ ] Um comando roda os casos e grava acerto, rastreabilidade, falsa certeza, custo e tempo.
-- [ ] A base simples roda nos mesmos casos de desenvolvimento.
-- [ ] Pelo menos 2 modelos são comparados, com a escolha registrada.
-- [ ] Nos 15 casos de desenvolvimento: acerto de 80% ou mais e rastreabilidade de 100%.
+- [x] Os 25 casos seguem a distribuição da especificação, com 10 reservados.
+- [x] Um comando roda os casos e grava acerto, rastreabilidade, falsa certeza, custo e tempo.
+- [x] A base simples roda nos mesmos casos de desenvolvimento.
+- [x] Pelo menos 2 modelos são comparados, com a escolha registrada.
+- [x] Nos 15 casos de desenvolvimento: acerto de 80% ou mais e rastreabilidade de 100%.
 
 ### Onda 5: API e proteções
 
 **Objetivo:** expor o agente sem expor a chave nem o orçamento.
 **Superfície:** `api/rotas/`, `api/limites/`, testes correspondentes. Ampliada em 2026-12-19, com aprovação do Igor, para `app.py`, `config.py`, `armazenamento.py`, `preparar.py`, `.env.example`, docs e a remoção de `prova.py`.
 
-- [ ] A segunda execução da mesma pessoa é recusada com motivo legível.
-- [ ] Duas requisições simultâneas consomem uma única execução.
-- [ ] Atingir o teto diário bloqueia novas execuções antes de chamar o LLM.
-- [ ] Sem o cookie de quem criou, a investigação responde 404.
-- [ ] Aprovar duas vezes não executa duas vezes.
-- [ ] Nenhum IP puro é gravado.
+- [x] A segunda execução da mesma pessoa é recusada com motivo legível.
+- [x] Duas requisições simultâneas consomem uma única execução.
+- [x] Atingir o teto diário bloqueia novas execuções antes de chamar o LLM.
+- [x] Sem o cookie de quem criou, a investigação responde 404.
+- [x] Aprovar duas vezes não executa duas vezes.
+- [x] Nenhum IP puro é gravado.
 
 ### Onda 6: Interface
 
 **Objetivo:** um recrutador entender o valor em 2 minutos.
 **Superfície:** `web/`, com as gravações em `web/gravacoes/`. Ampliada com a aprovação do Igor: `scripts/verify.sh`, para o gate rodar os testes da interface.
 
-- [ ] Um exemplo gravado roda sem cadastro e sem chamar o LLM.
-- [ ] A investigação ao vivo mostra etapas, revisão de hipóteses e relatório.
-- [ ] Recarregar durante a aprovação retoma a investigação.
-- [ ] Cada número do relatório abre sua evidência.
-- [ ] PT e EN cobrem todos os textos, conferido por teste.
-- [ ] O fluxo funciona em tela de 375 px e só com teclado.
+- [x] Um exemplo gravado roda sem cadastro e sem chamar o LLM.
+- [x] A investigação ao vivo mostra etapas, revisão de hipóteses e relatório.
+- [x] Recarregar durante a aprovação retoma a investigação.
+- [x] Cada número do relatório abre sua evidência.
+- [x] PT e EN cobrem todos os textos, conferido por teste.
+- [x] O fluxo funciona em tela de 375 px e só com teclado.
 
 ### Onda 7: Publicação
 
 **Objetivo:** tornar o case público e utilizável por outra pessoa.
-**Superfície:** README, `docs/`, resultados em `evals/`, configuração de produção.
+**Superfície:** README, `docs/`, resultados em `evals/`, configuração de produção. Ampliada em 2026-12-19, com aprovação do Igor, para `web/`, `LICENSE`, `.env.example`, `especificacao.md` e `plano-ondas.md`.
 
-- [ ] Os 10 casos reservados rodam uma vez, e o total dos 25 atinge 80% ou mais.
-- [ ] Um clone limpo roda seguindo só o README e com apenas a chave da OpenAI.
-- [ ] Um CSV próprio roda alterando só os arquivos do cenário.
-- [ ] O README em PT e EN traz resultados, limitações e o papel do Igor na orquestração.
-- [ ] Uma busca por segredos no histórico do Git não encontra nada.
+- [x] Os 10 casos reservados rodam uma vez, e o total dos 25 atinge 80% ou mais.
+- [x] Um clone limpo roda seguindo só o README e com apenas a chave da OpenAI.
+- [x] Um CSV próprio roda alterando só os arquivos do cenário.
+- [x] O README em PT e EN traz resultados, limitações e o papel do Igor na orquestração.
+- [x] Uma busca por segredos no histórico do Git não encontra nada.
 
 ## 4. Contratos congelados a partir da onda 2
 
@@ -163,7 +163,7 @@ Sem biblioteca de gráfico, de tradução ou de SSE: o volume não justifica.
 
 - [x] OpenAI: a chave autentica. Saldo ainda não confirmado.
 - [x] LangSmith: a chave autentica, e o agente `investigador-metricas` existe.
-- [x] Supabase: conecta pelo Transaction pooler, com permissão para criar schema.
+- [x] Supabase: conecta, com permissão para criar schema.
 - [x] GitHub: CLI autenticada.
-- [ ] Vercel: login pela CLI, feito pelo Igor.
-- [ ] Autorização para criar o repositório, dar push nas branches e abrir PRs.
+- [x] Vercel: login pela CLI, feito pelo Igor.
+- [x] Autorização para criar o repositório, dar push nas branches e abrir PRs.

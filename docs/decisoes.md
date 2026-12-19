@@ -51,3 +51,7 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 6 | Claude | O texto das histórias fica separado e não contém números | Um teste confere que ele cobre tudo o que foi gravado, e os números continuam vindo das evidências |
 | 2026-12-19 | 6 | Claude | Ao vivo, a pessoa avança no ritmo dela enquanto o agente trabalha | A resposta entra no espaço já reservado, sem mover a página |
 | 2026-12-19 | 6 | Igor | Encontrou no teste: a investigação ao vivo aprovava as suspeitas sozinha | O botão Enviar virava Testar durante o mesmo clique. Agora a aprovação exige um clique próprio, e um clique duplo não aprova |
+| 2026-12-19 | 7 | Igor | Repositório aberto só depois do merge da onda 7, com licença MIT | Quem chega encontra README, resultados e permissão clara de uso |
+| 2026-12-19 | 7 | Igor | Investigação ao vivo ligada na demo pública, com os limites de 1 por pessoa e 30 no total a cada 24 horas | O avaliador usa o agente de verdade, por cerca de US$ 0,10 por dia no pior caso |
+| 2026-12-19 | 7 | Igor | Aprovou ampliar a superfície da onda | A nota final precisa aparecer igual na demo, no README e nos evals |
+| 2026-12-19 | 7 | Claude | Regra dos casos reservados, escrita antes de rodar: uma única rodada com 3 repetições, agente e chamada única, `gpt-6-luna`, prompt `2026-12-19.4`. O resultado é publicado como sair | Sem regra prévia, seria possível repetir até o número agradar |

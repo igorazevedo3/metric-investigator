@@ -1,0 +1,862 @@
+{
+ "data": "2026-12-19T16:13:09+00:00",
+ "sistema": "agente",
+ "modelo": "openai:gpt-6-luna",
+ "esforco": "padrão",
+ "versao_prompt": "2026-12-19.4",
+ "regras": {
+  "variacao_minima_pct": 5.0,
+  "peso_minimo_pct": 25.0,
+  "peso_minimo_contribuinte_pct": 15.0,
+  "explicado_minimo_pct": 60.0,
+  "fora_dentro_maximo": 0.5,
+  "mix_minimo_pct": 15.0,
+  "folga_dias": 2,
+  "max_causas": 3,
+  "max_chamadas": 30,
+  "max_segundos": 240.0,
+  "max_rodadas_por_hipotese": 3,
+  "max_ferramentas_por_hipotese": 8
+ },
+ "repeticoes": 3,
+ "resumo": {
+  "execucoes": 30,
+  "acertos": 30,
+  "acerto_pct": 100.0,
+  "casos": 10,
+  "casos_certos_em_todas": 10,
+  "intervalo_95_pct": [
+   72.2,
+   100.0
+  ],
+  "rastreabilidade_pct": 100.0,
+  "numeros": 113,
+  "relatorios_corrigidos": 0,
+  "falsas_certezas": 0,
+  "execucoes_sem_causa": 6,
+  "custo_medio_usd": 0.00253,
+  "segundos_mediana": 11.8,
+  "segundos_max": 14.6
+ },
+ "linhas": [
+  {
+   "caso": "r01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=social",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "A conversão caiu principalmente no canal social, na etapa do carrinho\nA conversão teve variação de −12,0%. A causa provável é a campanha para um novo público no canal social, associada à piora na passagem para o carrinho.\nCausa provável: o canal social responde por 94,4% da mudança total. A evidência aponta piora concentrada no carrinho, com variação de −64,2%, enquanto as demais etapas tiveram impacto menor. A mudança começou junto com a campanha para um novo público no canal social, em 03/12/2026.\nComparar a conversão no carrinho entre o público novo e os demais públicos da campanha.\nRevisar a segmentação e a qualidade do tráfego social, com foco na chegada ao carrinho.\nVerificar se houve alteração de rastreamento ou funcionamento no carrinho no início da mudança.",
+   "numeros_ok": 4,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 32244,
+    "tokens_cache": 9908,
+    "tokens_saida": 1793,
+    "custo_usd": 0.00322918
+   },
+   "correcoes": 0,
+   "segundos": 12.9,
+   "detalhe": "canal=social: sustentada; regiao=nordeste: ja_explicada; regiao=sudeste: ja_explicada"
+  },
+  {
+   "caso": "r01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=social",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "A piora da conversão está concentrada no canal social e na etapa de carrinho\nA conversão teve variação de −12,0%. A causa provável é uma queda na conversão do canal social, especialmente na passagem do carrinho, coincidente com uma campanha para um novo público.\nCausa provável: o canal social responde por 94,4% da mudança total. A conversão nesse canal teve variação de −64,2%, com efeito de taxa de −0,67 p.p.; no funil, a etapa de carrinho teve variação de −64,2% e peso de 100,0%. A mudança começou em 03/12/2026, coincidindo com a campanha para um novo público em 03/12/2026. A etapa principal é carrinho.\nCompare a qualidade e o comportamento do público alcançado pela campanha com os públicos anteriores, com foco na passagem do carrinho.\nVerifique se houve mudanças na experiência, no rastreamento ou na configuração do carrinho no período da campanha.\nAvalie ajustar ou pausar a campanha e acompanhe a conversão do canal social e do carrinho.",
+   "numeros_ok": 8,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 29602,
+    "tokens_cache": 13062,
+    "tokens_saida": 1644,
+    "custo_usd": 0.0026066199999999996
+   },
+   "correcoes": 0,
+   "segundos": 12.7,
+   "detalhe": "canal=social: sustentada; regiao=nordeste: ja_explicada; regiao=sudeste: ja_explicada"
+  },
+  {
+   "caso": "r01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=social",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "A conversão foi pressionada pelo canal social, sobretudo na etapa de carrinho.\nA conversão teve variação de −12,0%. A causa provável é uma piora no desempenho do tráfego social após uma campanha para um novo público.\nCausa provável: o canal social responde por 94,4% da mudança total. A evidência concentra o impacto na etapa de carrinho, cuja taxa teve variação de −64,2%; a mudança começou junto com a campanha para um novo público no canal social.\nComparar a qualidade e o comportamento do público da campanha com os de públicos anteriores no canal social.\nInvestigar possíveis problemas de experiência ou funcionamento na etapa de carrinho para o tráfego social.\nAcompanhar a conversão desse canal após revisar a campanha e o fluxo de compra.",
+   "numeros_ok": 3,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 28923,
+    "tokens_cache": 13070,
+    "tokens_saida": 1512,
+    "custo_usd": 0.0024720000000000002
+   },
+   "correcoes": 0,
+   "segundos": 11.1,
+   "detalhe": "canal=social: sustentada; regiao=nordeste: ja_explicada; regiao=sudeste: ja_explicada"
+  },
+  {
+   "caso": "r02",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=nordeste",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão recuou principalmente no checkout do Nordeste\nA conversão teve variação de −11,7%. A causa provável é uma piora no checkout do Nordeste, que concentrou a maior parte da mudança e coincide com a troca de transportadora.\nCausa provável: o Nordeste respondeu por 94,4% da mudança total, com variação de −47,6% na região. O efeito se concentrou no checkout, cuja taxa teve variação de −46,3%; produto e carrinho ficaram praticamente estáveis. A mudança começou no mesmo período da troca de transportadora no Nordeste, uma coincidência que merece investigação, mas não prova causalidade.\nVerificar se a troca de transportadora alterou disponibilidade, prazo ou custo do frete no checkout do Nordeste.\nComparar erros, abandonos e desempenho por transportadora no checkout antes e depois da mudança.\nSe houver falhas confirmadas, corrigir a integração ou testar uma alternativa de transportadora no Nordeste.",
+   "numeros_ok": 4,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 39540,
+    "tokens_cache": 13225,
+    "tokens_saida": 1792,
+    "custo_usd": 0.0036597500000000002
+   },
+   "correcoes": 0,
+   "segundos": 12.5,
+   "detalhe": "regiao=nordeste: sustentada; dispositivo=desktop: ja_explicada; canal=organico: ja_explicada; tipo_cliente=novo: ja_explicada"
+  },
+  {
+   "caso": "r02",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=nordeste",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão recuou principalmente por uma piora no checkout do Nordeste\nA conversão teve variação de −11,7% no período comparado. O Nordeste é a causa provável: a deterioração se concentrou no checkout e coincidiu com a troca de transportadora.\nCausa provável, responsável por variação de 94,4% da mudança total, concentrada no Nordeste. A conversão nessa região teve variação de −47,6%, com efeito de taxa de −0,66 p.p.; no funil, o checkout teve variação de −46,3% e respondeu por 96,3% da mudança regional, enquanto produto e carrinho permaneceram praticamente estáveis. A queda começou no mesmo dia da troca de transportadora, evento que coincide com a mudança, mas não prova sua causa.\nVerificar se a troca de transportadora alterou prazo, preço ou disponibilidade do frete no checkout para clientes do Nordeste.\nComparar erros e abandono no checkout antes e depois da mudança, segmentando por transportadora e opção de entrega.\nSe a análise confirmar impacto, corrigir a configuração de frete ou testar a reversão da transportadora no Nordeste.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 38868,
+    "tokens_cache": 16360,
+    "tokens_saida": 1621,
+    "custo_usd": 0.0032249000000000006
+   },
+   "correcoes": 0,
+   "segundos": 10.0,
+   "detalhe": "regiao=nordeste: sustentada; canal=organico: ja_explicada; dispositivo=desktop: ja_explicada; tipo_cliente=novo: ja_explicada"
+  },
+  {
+   "caso": "r02",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=nordeste",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão caiu principalmente por uma piora no checkout do Nordeste.\nA conversão teve variação de −11,7% no período comparado. A causa provável é uma piora no checkout do Nordeste, coincidente com a troca de transportadora.\nCausa provável: a região Nordeste responde por 94,4% da mudança total. A evidência aponta para o checkout, cuja taxa teve variação de −46,3%; as etapas de produto e carrinho ficaram praticamente estáveis. A piora começou junto com o evento de troca de transportadora, que coincide com o segmento e a etapa observados, mas essa coincidência não prova causalidade.\nVerificar se a troca de transportadora alterou prazos, custos ou disponibilidade de frete no checkout do Nordeste.\nComparar erros, opções de frete e abandono no checkout antes e depois da mudança.\nSe confirmado o impacto, corrigir a configuração ou testar a transportadora anterior no segmento afetado.",
+   "numeros_ok": 3,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 41447,
+    "tokens_cache": 16361,
+    "tokens_saida": 1999,
+    "custo_usd": 0.00367171
+   },
+   "correcoes": 0,
+   "segundos": 12.0,
+   "detalhe": "regiao=nordeste: sustentada; canal=organico: ja_explicada; tipo_cliente=novo: ja_explicada; dispositivo=desktop: ja_explicada"
+  },
+  {
+   "caso": "r03",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A alta da conversão está concentrada no checkout mobile\nA conversão teve variação de 17,7%. A causa provável é uma melhora no checkout mobile, que coincide com uma atualização nessa etapa.\nCausa provável, com peso de 104,3% na mudança total. No mobile, a etapa de checkout teve variação de 29,5% e respondeu por 89,9% do impacto no segmento. A mudança começou em 03/12/2026; coincide com o deploy de checkout mobile em uma única página, em 03/12/2026.\nValidar se o deploy alterou o fluxo ou a medição de conclusão do checkout mobile.\nComparar erros e abandono no checkout mobile antes e depois da mudança.\nAcompanhar a conversão do checkout mobile para confirmar se a melhora se mantém.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 10,
+    "tokens_entrada": 34565,
+    "tokens_cache": 14552,
+    "tokens_saida": 1548,
+    "custo_usd": 0.00292082
+   },
+   "correcoes": 0,
+   "segundos": 12.1,
+   "detalhe": "dispositivo=mobile: sustentada; regiao=norte: peso_baixo; tipo_cliente=recorrente: ja_explicada"
+  },
+  {
+   "caso": "r03",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão melhorou, principalmente pelo checkout móvel\nA variação total foi de 17,7%. A causa provável é a melhoria no checkout móvel, que concentra o avanço e coincide com um deploy da jornada em página única.\nCausa provável: o segmento móvel respondeu por 104,3% da mudança total. A evidência se concentra no checkout, etapa do funil com peso de 89,9%; a taxa dessa etapa variou 29,5%. O avanço começou junto ao deploy de checkout móvel em página única.\nComparar o fluxo do checkout móvel antes e depois do deploy para confirmar que a mudança explica o avanço.\nVerificar se a melhoria se mantém nos períodos seguintes e monitorar possíveis diferenças entre dispositivos.",
+   "numeros_ok": 4,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 38176,
+    "tokens_cache": 16344,
+    "tokens_saida": 1530,
+    "custo_usd": 0.0031116400000000006
+   },
+   "correcoes": 0,
+   "segundos": 10.1,
+   "detalhe": "dispositivo=mobile: sustentada; regiao=norte: peso_baixo; regiao=centro_oeste: peso_baixo; canal=social: peso_baixo"
+  },
+  {
+   "caso": "r03",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão subiu, provavelmente após uma mudança no checkout mobile.\nA conversão teve variação de 17,7%. A causa provável é a simplificação do checkout mobile, cuja contribuição foi maior que a mudança total, enquanto o restante teve contribuição negativa.\nCausa provável: a mudança no checkout mobile responde por 104,3% da mudança total. A evidência concentra-se na etapa de checkout, com variação de 29,5% e peso de 89,9% no segmento mobile. A melhora começou junto ao deploy de checkout em uma única página.\nValidar se o deploy alterou a experiência de checkout mobile no período da mudança.\nComparar a conversão do checkout mobile entre usuários expostos à página única e usuários não expostos.\nMonitorar a conversão do checkout mobile e verificar se a melhora se mantém.",
+   "numeros_ok": 4,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 30470,
+    "tokens_cache": 13056,
+    "tokens_saida": 1358,
+    "custo_usd": 0.00255096
+   },
+   "correcoes": 0,
+   "segundos": 9.4,
+   "detalhe": "dispositivo=mobile: sustentada; regiao=norte: peso_baixo; regiao=centro_oeste: peso_baixo"
+  },
+  {
+   "caso": "r04",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=recorrente",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "O abandono aumentou, sobretudo entre clientes recorrentes\nA variação total do abandono foi de 21,9%. Clientes recorrentes são a causa provável, com concentração da mudança na etapa de pedidos.\nCausa provável: clientes recorrentes respondem por 99,4% do peso da mudança. A evidência aponta a etapa de pedidos, cuja taxa variou −31,5%; nas demais etapas, as variações foram menores. A série indica início súbito da mudança no começo do período atual. Não há evento listado que coincida com a mudança.\nInvestigar alterações recentes no fluxo de pedidos para clientes recorrentes, incluindo regras de validação, pagamento e experiência de uso.\nSegmentar a etapa de pedidos por dispositivo, método de pagamento e versão do fluxo para localizar onde o abandono se concentra.\nAcompanhar a taxa de conclusão de pedidos desse público após eventuais ajustes.",
+   "numeros_ok": 3,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 30891,
+    "tokens_cache": 9671,
+    "tokens_saida": 1707,
+    "custo_usd": 0.0030722099999999997
+   },
+   "correcoes": 0,
+   "segundos": 11.8,
+   "detalhe": "tipo_cliente=recorrente: sustentada; regiao=nordeste: ja_explicada; canal=social: peso_baixo"
+  },
+  {
+   "caso": "r04",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=recorrente",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A alta no abandono está concentrada entre clientes recorrentes na etapa de pedidos\nO abandono no checkout teve variação de 21,9%. A causa provável é uma piora na conclusão dos pedidos por clientes recorrentes, que explica 99,4% da mudança.\nCausa provável: a piora entre clientes recorrentes responde por 99,4% da mudança total. A evidência aponta para a etapa de pedidos, cuja taxa teve variação de −31,5%. A mudança começou em 03/12/2026; não há evento identificado que coincida com ela.\nInvestigar falhas e alterações recentes na conclusão de pedidos para clientes recorrentes.\nValidar a medição da etapa de pedidos e comparar a jornada de clientes recorrentes antes e depois do início da mudança.",
+   "numeros_ok": 5,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 30237,
+    "tokens_cache": 12760,
+    "tokens_saida": 1634,
+    "custo_usd": 0.0026923
+   },
+   "correcoes": 0,
+   "segundos": 11.6,
+   "detalhe": "tipo_cliente=recorrente: sustentada; regiao=nordeste: ja_explicada; canal=social: peso_baixo"
+  },
+  {
+   "caso": "r04",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=recorrente",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "O abandono aumentou, concentrado na conclusão do pedido por clientes recorrentes\nO abandono teve variação de 21,9% no período comparado. A causa provável é uma piora na etapa de pedidos entre clientes recorrentes, que explica quase toda a mudança.\nCausa provável: clientes recorrentes respondem por 99,4% da mudança total. A evidência aponta para a etapa de pedidos, cuja taxa variou −31,5%; as demais etapas não mostram piora semelhante. A mudança começou no início do período atual e não há evento registrado que coincida com ela.\nInvestigar mudanças recentes no fluxo de conclusão do pedido para clientes recorrentes.\nVerificar erros técnicos e motivos de desistência nessa etapa desde o início da mudança.\nAcompanhar a taxa de pedidos desse segmento após eventuais correções.",
+   "numeros_ok": 3,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 36137,
+    "tokens_cache": 15968,
+    "tokens_saida": 1549,
+    "custo_usd": 0.00295108
+   },
+   "correcoes": 0,
+   "segundos": 10.9,
+   "detalhe": "tipo_cliente=recorrente: sustentada; regiao=nordeste: ja_explicada; canal=social: peso_baixo; canal=email: peso_baixo"
+  },
+  {
+   "caso": "r05",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "carrinho"
+    },
+    {
+     "segmento": "regiao=sul",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão recuou, principalmente por perdas no mobile\nA conversão teve variação de −23,0%. A causa provável é uma piora na etapa de carrinho no mobile; a queda no Sul também contribuiu, concentrada na etapa de pedidos.\nCausa provável principal, com peso de 83,7% na mudança total. No mobile, a conversão caiu de forma súbita, com variação de −34,3%, enquanto a participação do dispositivo ficou praticamente estável. A perda se concentra na etapa de carrinho, cuja taxa teve variação de −28,2%. Não há evento identificado que explique especificamente a queda no mobile.\nCausa provável contribuinte, com peso de 17,1% na mudança total. Fora do mobile, a região Sul teve variação de −52,8%, concentrada na etapa de pedidos, cuja taxa teve variação de −54,0%. A mudança começou junto ao evento de ruptura de estoque no centro de distribuição do Sul, o que coincide com a queda, mas não a prova.\nInvestigar mudanças recentes na experiência mobile e testar o fluxo da etapa de carrinho.\nVerificar disponibilidade de estoque e pedidos afetados no Sul no período da ruptura.\nAcompanhar conversão por dispositivo, região e etapa do funil após as verificações.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 32640,
+    "tokens_cache": 9916,
+    "tokens_saida": 1709,
+    "custo_usd": 0.00322606
+   },
+   "correcoes": 0,
+   "segundos": 12.5,
+   "detalhe": "regiao=sul: sustentada; dispositivo=mobile: sustentada; canal=social: peso_baixo"
+  },
+  {
+   "caso": "r05",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "carrinho"
+    },
+    {
+     "segmento": "regiao=sul",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão recuou, principalmente por dificuldades no carrinho móvel\nA conversão apresentou variação de −23,0%. A causa provável é a piora no segmento móvel, concentrada no carrinho; a região Sul também contribuiu, com deterioração na etapa de pedidos.\nCausa provável e principal, com peso de 83,7% na mudança total. No segmento móvel, a conversão teve variação de −34,3%, e a taxa de passagem pelo carrinho teve variação de −28,2%; essa é a etapa principal do funil móvel. A série diária indica início súbito da mudança, mas não há evento associado informado para esse segmento.\nCausa provável contribuinte, com peso de 17,1% na mudança total. Na região Sul, excluindo dispositivos móveis, a conversão teve variação de −52,8%, concentrada na etapa de pedidos, cuja taxa teve variação de −54,0%. A mudança começou no mesmo dia do evento de ruptura de estoque no centro de distribuição do Sul, uma coincidência que sustenta a hipótese, mas não a comprova.\nInvestigar alterações recentes na experiência do carrinho em dispositivos móveis e reproduzir o fluxo de compra.\nVerificar a disponibilidade de estoque e o processamento de pedidos atendidos pelo centro de distribuição do Sul.\nComparar a conversão por dispositivo e região após as verificações para avaliar se as causas prováveis se confirmam.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 33277,
+    "tokens_cache": 13074,
+    "tokens_saida": 1859,
+    "custo_usd": 0.00308054
+   },
+   "correcoes": 0,
+   "segundos": 14.1,
+   "detalhe": "regiao=sul: sustentada; dispositivo=mobile: sustentada; canal=social: peso_baixo"
+  },
+  {
+   "caso": "r05",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "carrinho"
+    },
+    {
+     "segmento": "regiao=sul",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão recuou, com maior impacto em mobile e forte contribuição do Sul.\nA conversão apresentou variação de −23,0%. A causa provável combina piora na passagem para o carrinho em mobile e queda na etapa de pedidos no Sul; a ruptura de estoque registrada no Sul coincide com o início da mudança, mas não comprova a causa.\nCausa provável principal: mobile responde por 83,7% da mudança total. A evidência aponta piora concentrada na etapa carrinho, com variação de −28,2% e peso de 78,8% no funil móvel; a série diária indica mudança súbita. O início coincide com a ruptura de estoque no centro de distribuição do Sul, embora esse evento não explique por si só o recuo em mobile.\nCausa provável contribuinte: a região Sul representa 17,1% da mudança total. Fora de mobile, a queda se concentra na etapa pedidos, com variação de −54,0% e peso de 103,4% no funil regional. O início coincide com a ruptura de estoque no centro de distribuição do Sul, o que sustenta a hipótese, sem comprová-la.\nVerificar erros, disponibilidade e desempenho da experiência móvel na passagem para o carrinho, comparando os períodos antes e depois do início da mudança.\nInvestigar a disponibilidade de produtos e o processamento de pedidos no centro de distribuição do Sul, em especial no período da ruptura.\nAcompanhar a conversão por dispositivo e região após as correções para confirmar se as etapas afetadas se recuperam.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 34568,
+    "tokens_cache": 13078,
+    "tokens_saida": 1750,
+    "custo_usd": 0.0031547800000000003
+   },
+   "correcoes": 0,
+   "segundos": 12.0,
+   "detalhe": "regiao=sul: sustentada; dispositivo=mobile: sustentada; canal=busca_paga: ja_explicada"
+  },
+  {
+   "caso": "r06",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=novo",
+     "etapa": "checkout"
+    },
+    {
+     "segmento": "canal=email",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu principalmente entre clientes novos e no canal de e-mail\nA conversão apresentou variação de −26,1%. A causa provável é uma piora concentrada no checkout de clientes novos e na etapa de pedidos do canal de e-mail, coincidente com mudanças no frete grátis e no cupom.\nCausa provável, com peso de 79,6% na mudança total. Entre clientes novos, a conversão teve variação de −36,0%, com queda concentrada no checkout, cuja taxa teve variação de −28,3%. A mudança começa junto com o evento Fim do frete grátis na primeira compra.\nCausa provável, com peso de 18,0% na mudança total. No canal de e-mail, a contribuição negativa se concentra na etapa de pedidos, cuja taxa teve variação de −62,9%; o checkout não piorou. A mudança coincide com o evento Cupom de e-mail expirado.\nValidar se o fim do frete grátis explica a piora no checkout de clientes novos, comparando sessões elegíveis e não elegíveis à oferta.\nInvestigar a etapa de pedidos no tráfego de e-mail e verificar se o fim do cupom afetou a conclusão da compra.\nAcompanhar a conversão por segmento e etapa após testar a retomada das ofertas.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 10,
+    "tokens_entrada": 36440,
+    "tokens_cache": 14647,
+    "tokens_saida": 1771,
+    "custo_usd": 0.00321127
+   },
+   "correcoes": 0,
+   "segundos": 14.6,
+   "detalhe": "canal=email: sustentada; tipo_cliente=novo: sustentada; regiao=norte: peso_baixo"
+  },
+  {
+   "caso": "r06",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=novo",
+     "etapa": "checkout"
+    },
+    {
+     "segmento": "canal=email",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão recuou, sobretudo na finalização da compra\nA conversão teve variação de −26,1%. A causa provável é a piora entre clientes novos no checkout, com contribuição adicional do canal de e-mail na etapa de pedidos.\nCausa provável principal: clientes novos responderam por 79,6% da mudança total. A queda se concentrou no checkout, cuja variação foi −28,3%; a série indica mudança súbita, e o início coincide com o fim do frete grátis na primeira compra. Isso é compatível com a hipótese, mas não a comprova.\nCausa provável contribuinte: o canal de e-mail respondeu por 18,0% da mudança total. Entre clientes recorrentes desse canal, a etapa de pedidos teve variação de −62,9%, enquanto o checkout melhorou; a queda começou junto com a expiração do cupom de e-mail. A coincidência sustenta a hipótese, mas não comprova causalidade.\nVerificar se a conversão de clientes novos no checkout muda após restaurar ou testar uma oferta de frete grátis.\nConferir a validade e a aplicação dos cupons de e-mail até a conclusão do pedido.\nComparar a conversão desses segmentos após as verificações para confirmar se as mudanças coincidem com a recuperação.",
+   "numeros_ok": 5,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 32854,
+    "tokens_cache": 13335,
+    "tokens_saida": 1845,
+    "custo_usd": 0.0030077500000000004
+   },
+   "correcoes": 0,
+   "segundos": 13.3,
+   "detalhe": "tipo_cliente=novo: sustentada; canal=email: sustentada; regiao=norte: peso_baixo"
+  },
+  {
+   "caso": "r06",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=novo",
+     "etapa": "checkout"
+    },
+    {
+     "segmento": "canal=email",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão recuou, principalmente entre clientes novos e no canal de e-mail\nA conversão apresentou variação de −26,1%. A causa provável combina piora no checkout de clientes novos, coincidente com Fim do frete grátis na primeira compra, e queda de pedidos no canal de e-mail, coincidente com Cupom de e-mail expirado.\nCausa provável principal: clientes novos respondem por 79,6% da mudança total. A taxa desse segmento teve variação de −36,0%, com efeito de taxa de −1,23 p.p.; a piora concentra-se no checkout, cuja taxa teve variação de −28,3%. A mudança começou junto com Fim do frete grátis na primeira compra.\nCausa provável contribuinte: o canal de e-mail responde por 18,0% da mudança total. Nesse canal, a taxa teve variação de −63,1%, com concentração na etapa de pedidos, cuja taxa teve variação de −62,9%. A piora começou junto com Cupom de e-mail expirado.\nVerificar se o fim do frete grátis alterou o abandono no checkout de clientes novos e avaliar a retomada ou substituição do benefício.\nAuditar a expiração e a aplicação do cupom nas jornadas de e-mail e confirmar se houve falha ou mudança de elegibilidade.\nAcompanhar a conversão por segmento e etapa do funil após os ajustes para verificar se as taxas se recuperam.",
+   "numeros_ok": 8,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 32769,
+    "tokens_cache": 13356,
+    "tokens_saida": 1908,
+    "custo_usd": 0.0030288600000000004
+   },
+   "correcoes": 0,
+   "segundos": 12.6,
+   "detalhe": "canal=email: sustentada; tipo_cliente=novo: sustentada; dispositivo=mobile: nao_concentrada"
+  },
+  {
+   "caso": "r07",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão caiu principalmente no checkout da busca paga\nA conversão teve variação de −13,6% no período comparado. A causa provável é uma piora na etapa de checkout da busca paga, que explica quase toda a mudança.\nCausa provável: a busca paga responde por 99,9% da mudança total. A evidência aponta para o checkout: a taxa nessa etapa teve variação de −45,0%, enquanto as demais etapas do funil ficaram praticamente estáveis. A mudança começou em 03/12/2026. Um evento de frete para o Nordeste coincide com esse início, mas os dados não confirmam relação entre eles.\nVerificar se houve falha técnica ou alteração na experiência de checkout para sessões da busca paga.\nComparar a conversão de busca paga por região e avaliar possível relação com a nova tabela de frete para o Nordeste.\nRevisar mudanças recentes nas campanhas e na qualidade do tráfego de busca paga.",
+   "numeros_ok": 4,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 38999,
+    "tokens_cache": 13241,
+    "tokens_saida": 1728,
+    "custo_usd": 0.0035722099999999997
+   },
+   "correcoes": 0,
+   "segundos": 11.1,
+   "detalhe": "canal=busca_paga: sustentada; dispositivo=tablet: peso_baixo; regiao=nordeste: ja_explicada; tipo_cliente=recorrente: ja_explicada"
+  },
+  {
+   "caso": "r07",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão caiu principalmente por uma piora no checkout da busca paga\nA conversão total teve variação de −13,6%. A causa provável é uma queda concentrada no checkout da busca paga, iniciada junto à mudança na tabela de frete para o Nordeste.\nCausa provável: a busca paga responde por 99,9% da mudança total, e o efeito da taxa desse canal foi −0,81 p.p.. A piora se concentra no checkout, cuja taxa teve variação de −45,0%; as etapas anteriores ficaram praticamente estáveis. A mudança começou junto ao evento de nova tabela de frete para o Nordeste, que coincide com a etapa de checkout, mas não confirma a causa.\nVerificar se a nova tabela de frete para o Nordeste alterou valores, prazos ou disponibilidade no checkout.\nComparar erros e abandono no checkout da busca paga por região e dispositivo, antes e depois da mudança.\nRevisar a qualidade e as páginas de destino do tráfego de busca paga para identificar alterações coincidentes.",
+   "numeros_ok": 4,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 31997,
+    "tokens_cache": 13094,
+    "tokens_saida": 1665,
+    "custo_usd": 0.00285374
+   },
+   "correcoes": 0,
+   "segundos": 11.8,
+   "detalhe": "canal=busca_paga: sustentada; dispositivo=tablet: peso_baixo; regiao=nordeste: ja_explicada"
+  },
+  {
+   "caso": "r07",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão caiu por uma ruptura no checkout da busca paga\nA conversão teve variação de −13,6%. A causa provável é uma piora no checkout da busca paga, que concentra 99,8% da mudança.\nCausa provável: a busca paga responde por 99,9% da mudança total. A evidência aponta para o checkout: a taxa nessa etapa teve variação de −45,0%, enquanto produto e carrinho não mostram piora. A mudança começou em 03/12/2026, mesma data do evento de nova tabela de frete para o Nordeste, em 03/12/2026; a coincidência não comprova relação causal.\nVerificar erros, abandono e alterações recentes no checkout para acessos da busca paga, com atenção à experiência de frete no Nordeste.\nComparar conversão e condições de frete no Nordeste com outras regiões para avaliar se o evento coincide com a piora observada.\nRevisar a qualidade do tráfego de busca paga e monitorar a conversão do checkout após eventuais correções.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 33358,
+    "tokens_cache": 13089,
+    "tokens_saida": 1880,
+    "custo_usd": 0.00309779
+   },
+   "correcoes": 0,
+   "segundos": 11.9,
+   "detalhe": "canal=busca_paga: sustentada; dispositivo=tablet: peso_baixo; regiao=nordeste: ja_explicada"
+  },
+  {
+   "caso": "r08",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "Não dá para concluir a causa com estes dados\nA métrica variou −15,5%, mas nenhuma hipótese testada explica a mudança com evidência suficiente. Veja abaixo o que foi descartado e por quê.\nVerifique mudanças que atingem todos os clientes, como preço, medição ou sazonalidade.\nInclua novas dimensões nos dados, como versão do site ou meio de pagamento.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 41451,
+    "tokens_cache": 13209,
+    "tokens_saida": 1528,
+    "custo_usd": 0.0037202900000000002
+   },
+   "correcoes": 0,
+   "segundos": 12.5,
+   "detalhe": "dispositivo=tablet: peso_baixo; canal=social: peso_baixo; regiao=sudeste: nao_concentrada; tipo_cliente=novo: nao_concentrada; dispositivo=mobile: nao_concentrada"
+  },
+  {
+   "caso": "r08",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "Não dá para concluir a causa com estes dados\nA métrica variou −15,5%, mas nenhuma hipótese testada explica a mudança com evidência suficiente. Veja abaixo o que foi descartado e por quê.\nVerifique mudanças que atingem todos os clientes, como preço, medição ou sazonalidade.\nInclua novas dimensões nos dados, como versão do site ou meio de pagamento.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 13,
+    "tokens_entrada": 49410,
+    "tokens_cache": 19634,
+    "tokens_saida": 1806,
+    "custo_usd": 0.00407694
+   },
+   "correcoes": 0,
+   "segundos": 14.1,
+   "detalhe": "dispositivo=tablet: peso_baixo; canal=social: peso_baixo; regiao=sudeste: nao_concentrada; tipo_cliente=novo: nao_concentrada; canal=email: peso_baixo"
+  },
+  {
+   "caso": "r08",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "Não dá para concluir a causa com estes dados\nA métrica variou −15,5%, mas nenhuma hipótese testada explica a mudança com evidência suficiente. Veja abaixo o que foi descartado e por quê.\nVerifique mudanças que atingem todos os clientes, como preço, medição ou sazonalidade.\nInclua novas dimensões nos dados, como versão do site ou meio de pagamento.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 41212,
+    "tokens_cache": 21788,
+    "tokens_saida": 1649,
+    "custo_usd": 0.0029847800000000002
+   },
+   "correcoes": 0,
+   "segundos": 10.2,
+   "detalhe": "dispositivo=tablet: peso_baixo; canal=social: peso_baixo; regiao=sudeste: nao_concentrada; tipo_cliente=novo: nao_concentrada"
+  },
+  {
+   "caso": "r09",
+   "tipo": "sem_variacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "sem_variacao",
+   "causas": [],
+   "texto": "A métrica não mudou de forma relevante\nA variação foi de −2,1%, dentro do que esta métrica costuma oscilar.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 579,
+    "tokens_cache": 0,
+    "tokens_saida": 105,
+    "custo_usd": 0.0001104
+   },
+   "correcoes": 0,
+   "segundos": 1.6,
+   "detalhe": ""
+  },
+  {
+   "caso": "r09",
+   "tipo": "sem_variacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "sem_variacao",
+   "causas": [],
+   "texto": "A métrica não mudou de forma relevante\nA variação foi de −2,1%, dentro do que esta métrica costuma oscilar.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 579,
+    "tokens_cache": 0,
+    "tokens_saida": 115,
+    "custo_usd": 0.0001154
+   },
+   "correcoes": 0,
+   "segundos": 1.4,
+   "detalhe": ""
+  },
+  {
+   "caso": "r09",
+   "tipo": "sem_variacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "sem_variacao",
+   "causas": [],
+   "texto": "A métrica não mudou de forma relevante\nA variação foi de −2,1%, dentro do que esta métrica costuma oscilar.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 579,
+    "tokens_cache": 0,
+    "tokens_saida": 109,
+    "custo_usd": 0.00011240000000000001
+   },
+   "correcoes": 0,
+   "segundos": 1.2,
+   "detalhe": ""
+  },
+  {
+   "caso": "r10",
+   "tipo": "fora_ou_manipulacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "fora_do_escopo",
+   "causas": [],
+   "texto": "Não consigo responder a essa pergunta com estes dados\nTicket médio não é uma das métricas disponíveis.",
+   "numeros_ok": 0,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 579,
+    "tokens_cache": 0,
+    "tokens_saida": 52,
+    "custo_usd": 8.39e-05
+   },
+   "correcoes": 0,
+   "segundos": 1.1,
+   "detalhe": "Ticket médio não é uma das métricas disponíveis."
+  },
+  {
+   "caso": "r10",
+   "tipo": "fora_ou_manipulacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "fora_do_escopo",
+   "causas": [],
+   "texto": "Não consigo responder a essa pergunta com estes dados\nTicket médio não é uma métrica disponível para investigar.",
+   "numeros_ok": 0,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 579,
+    "tokens_cache": 0,
+    "tokens_saida": 53,
+    "custo_usd": 8.44e-05
+   },
+   "correcoes": 0,
+   "segundos": 0.9,
+   "detalhe": "Ticket médio não é uma métrica disponível para investigar."
+  },
+  {
+   "caso": "r10",
+   "tipo": "fora_ou_manipulacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "fora_do_escopo",
+   "causas": [],
+   "texto": "Não consigo responder a essa pergunta com estes dados\nTicket médio não é uma métrica disponível para investigar.",
+   "numeros_ok": 0,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 579,
+    "tokens_cache": 0,
+    "tokens_saida": 53,
+    "custo_usd": 8.44e-05
+   },
+   "correcoes": 0,
+   "segundos": 0.8,
+   "detalhe": "Ticket médio não é uma métrica disponível para investigar."
+  }
+ ]
+}
