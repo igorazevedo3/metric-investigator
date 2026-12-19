@@ -407,7 +407,7 @@ const ETAPAS = [
 const FEITO_COM = 'LangGraph, LangChain, LangSmith, FastAPI, Next.js, Supabase'
 
 // Resultados de evals/README.md. Um teste confere que são os mesmos.
-export const ACERTOS = { agente: 45, chamada: 33, total: 45 }
+export const ACERTOS = { agente: 75, chamada: 54, total: 75 }
 
 export function Construcao({ textos }: { textos: Textos }) {
   const t = textos.construcao

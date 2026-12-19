@@ -157,13 +157,13 @@ const pt = {
     confere: 'Se um número do texto não tiver uma conta de origem, a resposta volta para correção.',
     pergunta: 'Precisava mesmo de um agente?',
     medicao:
-      'Testei 15 quedas com causa conhecida, 3 vezes cada, contra uma única chamada ao mesmo LLM, com as contas já prontas.',
+      'Testei 25 casos com resposta conhecida, 3 vezes cada, contra uma única chamada ao mesmo LLM, com as contas já prontas.',
     agente: 'Agente',
     chamada: 'Uma chamada',
     custo:
-      'A chamada única não acertou nenhuma das 9 execuções com duas causas. O agente custa mais: US$ 0,0027 por pergunta, contra US$ 0,0005.',
+      'A chamada única não acertou nenhuma das 15 execuções com duas causas. O agente custa mais: US$ 0,0026 por pergunta, contra US$ 0,0004.',
     ressalva:
-      'São os mesmos casos usados para ajustar o agente, com dados sintéticos. Outros 10 estão guardados para a medição final.',
+      'Dez casos ficaram guardados e só rodaram no fim, em uma única rodada: o agente acertou todos. Os dados são sintéticos.',
     casos: 'Ver casos, notas e limitações',
     papel: 'Defini o produto, tomei as decisões e dirigi os agentes que escreveram o código.',
     codigo: 'Código',
@@ -199,7 +199,7 @@ const pt = {
     semLLM: 'escreveu esta resposta, sem LLM: não há causa a explicar.',
     langgraph: 'controla as etapas, a pausa e a retomada.',
     langsmith: 'guarda o rastro de cada execução e os evals.',
-    casos: '15 casos de desenvolvimento, 10 reservados',
+    casos: '25 casos, 10 deles guardados para o fim',
   },
   hipoteses: {
     aprovada: 'Aprovada',
@@ -503,13 +503,13 @@ const en: Textos = {
     confere: 'If a number in the text has no math behind it, the answer goes back for correction.',
     pergunta: 'Did this really need an agent?',
     medicao:
-      'I tested 15 drops with a known cause, 3 times each, against a single call to the same LLM, with the math already done.',
+      'I tested 25 cases with a known answer, 3 times each, against a single call to the same LLM, with the math already done.',
     agente: 'Agent',
     chamada: 'A single call',
     custo:
-      'The single call got none of the 9 runs with two causes right. The agent costs more: US$0.0027 per question, against US$0.0005.',
+      'The single call got none of the 15 runs with two causes right. The agent costs more: US$0.0026 per question, against US$0.0004.',
     ressalva:
-      'These are the same cases used to tune the agent, with synthetic data. Another 10 are held back for the final measurement.',
+      'Ten cases were held back and only ran at the end, in a single round: the agent got them all right. The data is synthetic.',
     casos: 'See cases, scores and limitations',
     papel: 'I defined the product, made the decisions and directed the agents that wrote the code.',
     codigo: 'Code',
@@ -545,7 +545,7 @@ const en: Textos = {
     semLLM: 'wrote this answer, without the LLM: there is no cause to explain.',
     langgraph: 'controls the steps, the pause and the resume.',
     langsmith: 'keeps the trace of every run and the evals.',
-    casos: '15 development cases, 10 held back',
+    casos: '25 cases, 10 of them held back for the end',
   },
   hipoteses: {
     aprovada: 'Approved',
