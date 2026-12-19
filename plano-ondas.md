@@ -110,11 +110,11 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 **Objetivo:** tornar o case público e utilizável por outra pessoa.
 **Superfície:** README, `docs/`, resultados em `evals/`, configuração de produção. Ampliada em 2026-12-19, com aprovação do Igor, para `web/`, `LICENSE`, `.env.example`, `especificacao.md` e `plano-ondas.md`.
 
-- [ ] Os 10 casos reservados rodam uma vez, e o total dos 25 atinge 80% ou mais.
-- [ ] Um clone limpo roda seguindo só o README e com apenas a chave da OpenAI.
-- [ ] Um CSV próprio roda alterando só os arquivos do cenário.
-- [ ] O README em PT e EN traz resultados, limitações e o papel do Igor na orquestração.
-- [ ] Uma busca por segredos no histórico do Git não encontra nada.
+- [x] Os 10 casos reservados rodam uma vez, e o total dos 25 atinge 80% ou mais.
+- [x] Um clone limpo roda seguindo só o README e com apenas a chave da OpenAI.
+- [x] Um CSV próprio roda alterando só os arquivos do cenário.
+- [x] O README em PT e EN traz resultados, limitações e o papel do Igor na orquestração.
+- [x] Uma busca por segredos no histórico do Git não encontra nada.
 
 ## 4. Contratos congelados a partir da onda 2
 

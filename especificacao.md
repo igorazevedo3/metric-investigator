@@ -239,16 +239,16 @@ Se o prazo apertar, cortar nesta ordem: gráfico, amostra em inglês, edição d
 
 ## 13. Critérios de aceite
 
-- [ ] Um visitante vê um exemplo completo sem cadastro.
-- [ ] Um visitante executa uma investigação ao vivo, e a segunda é recusada com explicação.
-- [ ] Recarregar a página durante a aprovação retoma a mesma investigação.
-- [ ] Todo número do relatório abre a evidência de origem.
-- [ ] Um caso inconclusivo termina como inconclusivo.
-- [ ] Os evals atingem a meta, e os resultados estão no repositório.
-- [ ] Um clone limpo roda seguindo só o README e com apenas a chave da OpenAI.
-- [ ] Um CSV próprio roda alterando só os arquivos do cenário.
-- [ ] `./scripts/verify.sh` passa.
-- [ ] Nenhum segredo está no repositório ou no navegador.
+- [x] Um visitante vê um exemplo completo sem cadastro.
+- [x] Um visitante executa uma investigação ao vivo, e a segunda é recusada com explicação.
+- [x] Recarregar a página durante a aprovação retoma a mesma investigação.
+- [x] Todo número do relatório abre a evidência de origem.
+- [x] Um caso inconclusivo termina como inconclusivo.
+- [x] Os evals atingem a meta, e os resultados estão no repositório.
+- [x] Um clone limpo roda seguindo só o README e com apenas a chave da OpenAI.
+- [x] Um CSV próprio roda alterando só os arquivos do cenário.
+- [x] `./scripts/verify.sh` passa.
+- [x] Nenhum segredo está no repositório ou no navegador.
 
 ## 14. Decisões que estavam em aberto
 
