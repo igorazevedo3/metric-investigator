@@ -5,8 +5,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from investigador.app import criar_app
-from investigador.armazenamento import ErroDeConfiguracao, abrir_checkpointer, preparar
+from investigador.armazenamento import ErroDeConfiguracao, abrir_checkpointer
 from investigador.config import Config
+from investigador.preparar import preparar
 
 
 async def test_sem_database_url_usa_arquivo_local(tmp_path: Path) -> None:
@@ -40,7 +41,9 @@ async def test_tabelas_ficam_fora_do_public() -> None:
                 "where table_name like 'checkpoint%' group by 1"
             )
             linhas = await cur.fetchall()
-    assert [linha["table_schema"] for linha in linhas] == [config.schema]
+    # Outros testes criam schemas temporários ao mesmo tempo. O que importa é o public ficar limpo.
+    schemas = {linha["table_schema"] for linha in linhas}
+    assert config.schema in schemas and "public" not in schemas
 
 
 def test_api_sobe_com_disco_somente_leitura(tmp_path: Path) -> None:

@@ -29,3 +29,8 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 4 | Claude | Base simples recebe os períodos certos, os cálculos prontos e as mesmas regras | Uma comparação com base fraca não provaria nada |
 | 2026-12-19 | 4 | Igor | Aprovou ampliar a superfície da onda | O gate não cobriria `evals/` sem mudar o `verify.sh` e a configuração de testes |
 | 2026-12-19 | 4 | Igor | Apontou que a saída dos evals não atendia o esperado no roteiro | Revelou que a saída não dizia qual sistema rodou e que a chamada única podia responder um segmento em branco, o que deixava a comparação injusta |
+| 2026-12-19 | 5 | Igor | Limite de 1 execução por pessoa a cada 24 horas, e não a cada 30 dias | Guarda menos dados e é mais simpático a quem volta no dia seguinte |
+| 2026-12-19 | 5 | Igor | Aprovou a tabela `investigacoes`, a chave da OpenAI no Preview da Vercel e a superfície ampliada | As três coisas exigem autorização dele |
+| 2026-12-19 | 5 | Claude | Na Vercel, os limites vêm ligados, e sem segredo a API recusa investigar | Esquecer uma variável não pode liberar o gasto da chave |
+| 2026-12-19 | 5 | Claude | Conexão curta e separada para os limites | A conexão do LangGraph fica ocupada durante toda a investigação |
+| 2026-12-19 | 5 | Claude | O arquivo SQLite é preparado uma vez, sob trava | Duas requisições no primeiro uso davam "database is locked" |
