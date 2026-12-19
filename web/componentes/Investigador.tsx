@@ -164,11 +164,21 @@ export function Investigador({ idioma }: { idioma: Idioma }) {
       await consumir(enviarDecisao(antes.id ?? '', acao, hipoteses, sinal), sinal)
     } catch (erro) {
       explicar(erro, sinal)
-      if (!sinal.aborted) despachar({ tipo: 'trocar', estado: { ...antes, fase: 'falhou' } })
+      // Sem resposta da API, a decisão pode não ter chegado: a revisão volta, para tentar de novo.
+      const recusada = erro instanceof Recusada && erro.recusa !== null
+      const estado: Estado = recusada ? { ...antes, fase: 'falhou' } : antes
+      if (!sinal.aborted) despachar({ tipo: 'trocar', estado })
     }
   }
 
+  const aoVivoAberta = sessao !== null && !sessao.gravacao
+  const ocupado = aoVivoAberta && estado.fase === 'rodando'
+  const podeSair = () =>
+    !(ocupado || (aoVivoAberta && estado.fase === 'aguardando')) ||
+    window.confirm(textos.erros.sair)
+
   function fechar() {
+    if (!podeSair()) return
     comecar(null)
     marcarEndereco()
   }
@@ -206,6 +216,14 @@ export function Investigador({ idioma }: { idioma: Idioma }) {
     }
   }, [abrirExemplo, comecar, explicar, textos])
 
+  // Recarregar no meio interrompe a execução. Na aprovação não: ela é retomada.
+  useEffect(() => {
+    if (!ocupado) return
+    const segurar = (evento: BeforeUnloadEvent) => evento.preventDefault()
+    window.addEventListener('beforeunload', segurar)
+    return () => window.removeEventListener('beforeunload', segurar)
+  }, [ocupado])
+
   // Leva a pessoa, e o leitor de tela, ao ponto que pede atenção.
   useEffect(() => {
     if (!sessao || estado.fase === 'falhou') return
@@ -228,7 +246,6 @@ export function Investigador({ idioma }: { idioma: Idioma }) {
     const ref = pesoDaCausa(causa, segmento, evidencias)
     return ref ? [{ segmento, peso: 100 * causa.peso, abrir: () => setFoco(ref) }] : []
   })
-  const ocupado = sessao !== null && !gravacao && estado.fase === 'rodando'
   const tempoGravado = gravacao
     ? ((gravacao.antes.at(-1)?.ms ?? 0) + (gravacao.depois.at(-1)?.ms ?? 0)) / 1000
     : null
@@ -243,7 +260,9 @@ export function Investigador({ idioma }: { idioma: Idioma }) {
               <button
                 type="button"
                 aria-pressed={gravacao?.cenario === exemplo.id}
-                onClick={() => abrirExemplo(exemplo.id)}
+                onClick={() => {
+                  if (podeSair()) void abrirExemplo(exemplo.id)
+                }}
               >
                 <span className="queda">
                   {formatar('variacao_pct', exemplo.variacao_pct, idioma)}
@@ -354,7 +373,7 @@ export function Investigador({ idioma }: { idioma: Idioma }) {
             <form
               onSubmit={(evento) => {
                 evento.preventDefault()
-                void investigar(new FormData(evento.currentTarget))
+                if (podeSair()) void investigar(new FormData(evento.currentTarget))
               }}
             >
               <label className="campo">

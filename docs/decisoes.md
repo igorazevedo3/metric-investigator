@@ -40,3 +40,4 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 6 | Claude | CSS comum, sem Tailwind, e testes com o executor do Node | Uma página só não justifica as dependências |
 | 2026-12-19 | 6 | Claude | Gravações em `web/gravacoes/`, baixadas só ao abrir um exemplo | Os exemplos funcionam mesmo com a API fora do ar |
 | 2026-12-19 | 6 | Claude | `pnpm dev` e `pnpm start` só aceitam conexões da própria máquina | O padrão do Next expõe a página na rede, e com ela a chave da OpenAI de quem clonou |
+| 2026-12-19 | 6 | Claude | Sair de uma investigação ao vivo inacabada pede confirmação | Cada pessoa tem uma por dia, e um clique num exemplo a descartava sem aviso |

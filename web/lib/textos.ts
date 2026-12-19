@@ -202,6 +202,7 @@ const pt = {
   erros: {
     conexao: 'A conexão caiu. Confira sua internet e tente de novo, ou abra um dos exemplos.',
     interrompida: 'Esta investigação parou no meio, e não dá para continuar. Abra um dos exemplos.',
+    sair: 'Sua investigação ao vivo ainda não terminou. Se sair agora, você perde a execução de hoje. Sair mesmo assim?',
     expirada: 'Investigação não encontrada. Elas ficam disponíveis por 24 horas.',
   },
   medicao: {
@@ -432,6 +433,7 @@ const en: Textos = {
   erros: {
     conexao: 'The connection dropped. Check your internet and try again, or open an example.',
     interrompida: 'This investigation stopped midway and cannot continue. Open an example.',
+    sair: "Your live investigation is not finished. If you leave now, you lose today's run. Leave anyway?",
     expirada: 'Investigation not found. They stay available for 24 hours.',
   },
   medicao: {
