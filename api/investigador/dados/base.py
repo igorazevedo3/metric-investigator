@@ -84,6 +84,24 @@ def _ler_config(pasta: Path) -> ConfigCenario:
         ) from erro
 
 
+def _ler_csv(caminho: Path, texto: list[str]) -> pd.DataFrame:
+    """Planilhas do Excel e do Numbers às vezes são salvas com extensão .csv sem serem CSV."""
+    try:
+        if caminho.read_bytes()[:2] == b"PK":
+            raise ValueError("pacote de planilha")
+        tabela = pd.read_csv(caminho, dtype={c: str for c in texto}, keep_default_na=False)
+    except ValueError as erro:  # inclui UnicodeDecodeError e ParserError
+        raise ErroDeDados(
+            [
+                f"{caminho.name} não é um CSV válido. Se veio do Excel ou do Numbers, não use Salvar: "
+                "Exporte como CSV (UTF-8)."
+            ]
+        ) from erro
+    if len(tabela.columns) == 1 and ";" in str(tabela.columns[0]):
+        raise ErroDeDados([f"{caminho.name} usa ponto e vírgula. Exporte separando por vírgula."])
+    return tabela
+
+
 def _ler_datas(coluna: pd.Series, arquivo: str, problemas: list[str]) -> pd.Series:
     datas = pd.to_datetime(coluna, format="%Y-%m-%d", errors="coerce")
     for indice in coluna.index[datas.isna()][:3]:
@@ -141,7 +159,7 @@ def carregar(pasta: Path) -> Base:
     caminho = pasta / "dados.csv"
     if not caminho.exists():
         raise ErroDeDados([f"dados.csv não encontrado em {pasta}."])
-    tabela = pd.read_csv(caminho, dtype={d: str for d in config.dimensoes}, keep_default_na=False)
+    tabela = _ler_csv(caminho, config.dimensoes)
     if tabela.empty:
         raise ErroDeDados(["dados.csv está vazio."])
 
@@ -166,7 +184,7 @@ def carregar(pasta: Path) -> Base:
 
     eventos = pd.DataFrame(columns=COLUNAS_EVENTOS)
     if (pasta / "eventos.csv").exists():
-        eventos = pd.read_csv(pasta / "eventos.csv", dtype=str, keep_default_na=False)
+        eventos = _ler_csv(pasta / "eventos.csv", COLUNAS_EVENTOS)
         faltam = [c for c in COLUNAS_EVENTOS if c not in eventos.columns]
         if faltam:
             problemas.append(f"eventos.csv não tem a(s) coluna(s): {', '.join(faltam)}.")
