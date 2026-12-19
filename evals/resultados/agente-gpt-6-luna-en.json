@@ -1,0 +1,544 @@
+{
+ "data": "2026-12-19T13:51:39+00:00",
+ "sistema": "agente",
+ "modelo": "openai:gpt-6-luna",
+ "esforco": "padrão",
+ "versao_prompt": "2026-12-19.4",
+ "regras": {
+  "variacao_minima_pct": 5.0,
+  "peso_minimo_pct": 25.0,
+  "peso_minimo_contribuinte_pct": 15.0,
+  "explicado_minimo_pct": 60.0,
+  "fora_dentro_maximo": 0.5,
+  "mix_minimo_pct": 15.0,
+  "folga_dias": 2,
+  "max_causas": 3,
+  "max_chamadas": 30,
+  "max_segundos": 240.0,
+  "max_rodadas_por_hipotese": 3,
+  "max_ferramentas_por_hipotese": 8
+ },
+ "repeticoes": 3,
+ "resumo": {
+  "execucoes": 18,
+  "acertos": 18,
+  "acerto_pct": 100.0,
+  "casos": 6,
+  "casos_certos_em_todas": 6,
+  "intervalo_95_pct": [
+   61.0,
+   100.0
+  ],
+  "rastreabilidade_pct": 100.0,
+  "numeros": 87,
+  "relatorios_corrigidos": 0,
+  "falsas_certezas": 0,
+  "execucoes_sem_causa": 3,
+  "custo_medio_usd": 0.00278,
+  "segundos_mediana": 12.8,
+  "segundos_max": 15.5
+ },
+ "linhas": [
+  {
+   "caso": "en-d01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "Desktop checkout friction is the likely driver of the conversion decline\nConversion showed a variation of −14.5%. The likely cause is a sharp desktop checkout deterioration that began alongside the shipping-calculation deployment.\nCause probable: desktop accounts for 102.2% of the total change. The evidence points to the checkout stage, where the desktop conversion rate had a variation of −38.1%; product and cart rates were broadly stable. The decline began on Dec 3, 2026, coinciding with the desktop shipping-calculation deployment on Dec 3, 2026.\nReview the desktop shipping-calculation deployment and checkout logs for errors or added friction.\nCompare desktop checkout completion before and after the deployment, and test the shipping flow across common scenarios.\nIf issues are confirmed, correct or roll back the change and monitor desktop conversion.",
+   "numeros_ok": 5,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 31493,
+    "tokens_cache": 13322,
+    "tokens_saida": 1588,
+    "custo_usd": 0.0027443200000000006
+   },
+   "correcoes": 0,
+   "segundos": 12.7,
+   "detalhe": "dispositivo=desktop: sustentada; regiao=centro_oeste: peso_baixo; canal=busca_paga: ja_explicada"
+  },
+  {
+   "caso": "en-d01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "Desktop checkout disruption is the likely driver of the conversion decline\nConversion changed by −14.5%, with desktop checkout the likely cause. The decline was concentrated in desktop, while overall session volume was broadly stable.\nThis is a likely cause, accounting for 102.2% of the total change. Desktop conversion changed by −37.7%, with a rate effect of −0.88 pp; the funnel points to checkout, where completion changed by −38.1%. The change began on Dec 3, 2026, coinciding with the desktop shipping-calculation deployment. This timing and funnel pattern are consistent with the deployment disrupting checkout completion, but do not prove causation.\nCompare desktop checkout errors and shipping-calculation outcomes before and after the deployment.\nTest the shipping flow on desktop and review any related release changes; roll back or fix the calculation if the issue is confirmed.\nMonitor desktop checkout completion after the change and check whether the conversion trend recovers.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 31758,
+    "tokens_cache": 13320,
+    "tokens_saida": 1568,
+    "custo_usd": 0.0027610000000000004
+   },
+   "correcoes": 0,
+   "segundos": 11.6,
+   "detalhe": "dispositivo=desktop: sustentada; canal=busca_paga: ja_explicada; regiao=centro_oeste: peso_baixo"
+  },
+  {
+   "caso": "en-d01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "Desktop checkout disruption is the likely driver of the conversion decline\nConversion changed by −14.5%. The likely cause is a sharp deterioration in desktop checkout completion, coinciding with a desktop shipping-calculation deploy.\nCause probable: desktop accounts for 102.2% of the total change. The evidence points to the checkout stage, where the desktop checkout rate changed by −38.1%; the decline began on Dec 3, 2026. This coincides with the desktop shipping-calculation deploy on Dec 3, 2026.\nReview the desktop shipping-calculation deploy and its checkout logs for errors or changes in completion.\nCompare desktop checkout performance before and after the deploy, and test the shipping flow across common delivery scenarios.\nIf the deploy is implicated, roll back or correct the calculation and monitor desktop checkout completion.",
+   "numeros_ok": 5,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 30237,
+    "tokens_cache": 13316,
+    "tokens_saida": 1439,
+    "custo_usd": 0.00254476
+   },
+   "correcoes": 0,
+   "segundos": 11.4,
+   "detalhe": "dispositivo=desktop: sustentada; canal=busca_paga: ja_explicada; regiao=centro_oeste: peso_baixo"
+  },
+  {
+   "caso": "en-d04",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=social",
+     "etapa": null
+    }
+   ],
+   "texto": "Social traffic mix is the likely driver of the conversion change\nOverall conversion changed by −7.7%. The social channel is the likely cause, as its share of traffic increased while its conversion performance weakened.\nCause probable: social accounts for 109.3% of the total change, with the rest offsetting part of its impact. In the traffic mix stage, social share changed from 22.2% to 53.0%, alongside a negative mix effect of −0.29 pp and a negative rate effect of −0.04 pp. The viral brand video coincided with the change on Dec 3, 2026.\nCompare conversion quality and downstream outcomes for social traffic before and after the viral campaign.\nCheck whether the campaign changed audience targeting, placement, or landing page mix.\nTest adjustments to social campaign targeting or landing pages and monitor conversion.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 29332,
+    "tokens_cache": 13041,
+    "tokens_saida": 1882,
+    "custo_usd": 0.00270051
+   },
+   "correcoes": 0,
+   "segundos": 14.4,
+   "detalhe": "canal=social: sustentada; regiao=norte: peso_baixo; dispositivo=mobile: ja_explicada"
+  },
+  {
+   "caso": "en-d04",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=social",
+     "etapa": null
+    }
+   ],
+   "texto": "Social traffic mix is the likely driver of weaker conversion\nOverall conversion had a variation of −7.7%. The social channel’s larger traffic share is the likely cause of the change.\nCause probable: social accounts for 109.3% of the total change. Its traffic share shifted from 22.2% to 53.0%, with a mix effect of −0.29 pp; its conversion rate also changed by −2.1%. This points to the traffic-mix stage of the funnel. A viral brand video campaign in social coincides with the change on Dec 3, 2026.\nCompare intent and downstream cart progression for social visitors before and after the campaign.\nReview campaign targeting and landing pages, then adjust them if the new traffic is less likely to convert.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 29781,
+    "tokens_cache": 13047,
+    "tokens_saida": 1624,
+    "custo_usd": 0.00261587
+   },
+   "correcoes": 0,
+   "segundos": 12.3,
+   "detalhe": "canal=social: sustentada; dispositivo=mobile: ja_explicada; regiao=norte: peso_baixo"
+  },
+  {
+   "caso": "en-d04",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=social",
+     "etapa": null
+    }
+   ],
+   "texto": "Social traffic mix is the likely driver of weaker conversion\nConversion had a variation of −7.7%. The social-channel mix is the likely cause, coinciding with a brand video going viral.\nCause probable: the social channel accounts for 109.3% of the total change. Its traffic share increased from 22.2% to 53.0%, with a negative mix effect of −0.29 pp at the traffic-mix stage. A brand video going viral coincided with the shift on Dec 3, 2026. This evidence supports the cause but does not prove it.\nCompare conversion by social source and campaign before and after the viral video to check whether the added traffic converted less effectively.\nReview the landing-page and checkout journey for social visitors, then adjust targeting or destination pages if the weaker progression persists.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 29354,
+    "tokens_cache": 13039,
+    "tokens_saida": 1558,
+    "custo_usd": 0.0025408900000000005
+   },
+   "correcoes": 0,
+   "segundos": 13.1,
+   "detalhe": "canal=social: sustentada; regiao=norte: peso_baixo; dispositivo=mobile: ja_explicada"
+  },
+  {
+   "caso": "en-d06",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "Mobile order completion is the likely driver of higher checkout abandonment\nCheckout abandonment showed a variation of 22.0%. Mobile is the probable cause, with the change concentrated at the orders stage and coinciding with a mobile site update.\nMobile is the probable cause and accounts for 99.1% of the total change. The mobile abandonment rate had a variation of 38.7%, driven primarily by the orders stage, where the rate had a variation of −24.0%. The shift began on Nov 19, 2026, coinciding with the mobile site update on Nov 19, 2026.\nReview the mobile site update and checkout changes associated with the onset of the shift.\nTest mobile order completion across affected checkout paths and devices.\nMonitor mobile abandonment and orders-stage completion after any fix.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 29337,
+    "tokens_cache": 13020,
+    "tokens_saida": 1255,
+    "custo_usd": 0.0023894000000000003
+   },
+   "correcoes": 0,
+   "segundos": 9.8,
+   "detalhe": "dispositivo=mobile: sustentada; dispositivo=desktop: peso_baixo; canal=busca_paga: ja_explicada"
+  },
+  {
+   "caso": "en-d06",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "Mobile order completion is the likely driver of higher checkout abandonment\nCheckout abandonment changed by 22.0%, with the increase concentrated among mobile shoppers. A mobile site deployment coincided with a sharp deterioration at the orders stage, making a disruption to mobile checkout completion the likely cause.\nLikely cause: mobile accounts for 99.1% of the total change. The supporting evidence is a sharp rise in mobile abandonment beginning on the deployment date; the funnel points to the orders stage, where the rate changed by −24.0%. The mobile site deployment coincided with the change. This is consistent with a disrupted completion flow, but does not prove it.\nReview the mobile deployment and order-submission flow for errors or regressions.\nCompare mobile order completion and error logs before and after the deployment; roll back or patch if a regression is confirmed.",
+   "numeros_ok": 3,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 7,
+    "tokens_entrada": 21660,
+    "tokens_cache": 9722,
+    "tokens_saida": 916,
+    "custo_usd": 0.00174902
+   },
+   "correcoes": 0,
+   "segundos": 8.5,
+   "detalhe": "dispositivo=mobile: sustentada; canal=busca_paga: ja_explicada"
+  },
+  {
+   "caso": "en-d06",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "Mobile checkout friction is the likely driver of higher abandonment\nCheckout abandonment showed a variation of 22.0%. Mobile is the likely cause, with the change concentrated at the orders stage and coinciding with a mobile site deployment.\nMobile is the likely cause and accounts for 99.1% of the total change. Mobile abandonment had a variation of 38.7%, and the funnel evidence points to the orders stage, where the variation was −24.0%. The change began on Nov 19, 2026, coinciding with a mobile site deployment on Nov 19, 2026.\nReview the mobile deployment for checkout or order-submission issues.\nReproduce the mobile checkout flow and verify that orders complete successfully.\nMonitor mobile abandonment and the orders-stage conversion after any fix.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 29972,
+    "tokens_cache": 13015,
+    "tokens_saida": 1323,
+    "custo_usd": 0.00248735
+   },
+   "correcoes": 0,
+   "segundos": 12.0,
+   "detalhe": "dispositivo=mobile: sustentada; canal=busca_paga: ja_explicada; regiao=sudeste: ja_explicada"
+  },
+  {
+   "caso": "en-d07",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    },
+    {
+     "segmento": "canal=email",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "Mobile order completion and email cart performance are the likely drivers of the conversion decline.\nConversion showed a variation of −25.7%. Mobile is the leading likely cause, with email also contributing; both changes began alongside relevant launches.\nCause probable: mobile contributed 80.5% of the total change. Mobile conversion shifted abruptly, with the main funnel impact at orders: variation of −28.9%. The change began alongside the mobile site release.\nCause probable: email contributed 18.2% of the total change. Email performance declined sharply, with the main funnel impact at cart: variation of −58.6%. The change began alongside the new email sending tool launch.\nReview the mobile release for issues affecting order completion and validate the checkout journey across devices.\nCheck the new email sending tool, campaign audience, and cart journey for changes that could explain the email conversion decline.",
+   "numeros_ok": 5,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 32254,
+    "tokens_cache": 13321,
+    "tokens_saida": 1830,
+    "custo_usd": 0.00294151
+   },
+   "correcoes": 0,
+   "segundos": 13.9,
+   "detalhe": "dispositivo=mobile: sustentada; canal=email: sustentada; regiao=sul: peso_baixo; regiao=sudeste: ja_explicada"
+  },
+  {
+   "caso": "en-d07",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    },
+    {
+     "segmento": "canal=email",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "Conversion weakened sharply, led by mobile order completion and email cart progression.\nOverall conversion changed by −25.7%. The decline coincided with a mobile site release and a new email-sending tool, with mobile the largest contributor and email also a likely cause.\nMobile is a cause probable, contributing 80.5% of the total change. Its conversion declined by −36.9%, with the main funnel issue at orders, where the rate changed by −28.9%. The mobile conversion shift was sudden and began on the same day as the mobile site release.\nEmail is a cause probable, contributing 18.2% of the total change. This channel’s conversion declined by −60.4%, chiefly at the cart stage, where the rate changed by −58.6%. The shift was sudden and coincided with the launch of a new email-sending tool.\nReview the mobile release for issues in the order-completion flow, then validate the funnel after any fixes.\nCheck email campaign targeting and traffic quality, and inspect the cart journey for breakage following the sending-tool change.\nCompare conversion by device and channel before and after targeted fixes to confirm whether performance recovers.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 33341,
+    "tokens_cache": 13321,
+    "tokens_saida": 1572,
+    "custo_usd": 0.00292121
+   },
+   "correcoes": 0,
+   "segundos": 13.0,
+   "detalhe": "dispositivo=mobile: sustentada; canal=email: sustentada; regiao=sul: peso_baixo"
+  },
+  {
+   "caso": "en-d07",
+   "tipo": "duas_causas",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    },
+    {
+     "segmento": "canal=email",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "Mobile purchase completion is the main driver of the conversion decline\nConversion had a variation of −25.7%. The most likely causes are a disruption in mobile order completion and weaker email performance at the cart stage; both changes began alongside related releases.\nCause probable: mobile accounts for 80.5% of the total change. Its conversion had a variation of −36.9%, with the main funnel impact at orders, where the rate had a variation of −28.9%. The shift began alongside the mobile site release. This timing is consistent with the release disrupting purchase completion, but does not prove it caused the decline.\nCause probable: email accounts for 18.2% of the total change. Among visitors outside mobile, email conversion had a variation of −60.4%, driven mainly by the cart stage, where the rate had a variation of −58.6%. The shift began alongside the new email sending tool. This timing is consistent with an impact on campaign performance, but does not prove it caused the decline.\nCompare mobile order-completion errors and checkout behavior before and after the site release.\nReview email delivery, landing-page traffic, and cart behavior before and after the sending-tool change.\nValidate whether conversion recovers after addressing any issues found in the mobile purchase journey and email cart flow.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 32496,
+    "tokens_cache": 13307,
+    "tokens_saida": 1719,
+    "custo_usd": 0.00291147
+   },
+   "correcoes": 0,
+   "segundos": 15.5,
+   "detalhe": "dispositivo=mobile: sustentada; canal=email: sustentada; regiao=sul: peso_baixo"
+  },
+  {
+   "caso": "en-d11",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=organico",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "Organic conversion deterioration is the likely driver\nOverall conversion recorded a variation of −14.4%. Organic traffic is the likely cause, with the sharpest deterioration at the product stage.\nOrganic traffic is the likely cause and accounts for a weight of 102.4% of the total change. Its conversion recorded a variation of −43.6%, concentrated at the product stage, where the funnel recorded a variation of −45.1%. A mobile-site payment-screen deploy on Dec 3, 2026 coincides with the change, though the available evidence does not establish a connection.\nCheck the mobile payment-screen deploy for issues affecting organic visitors at the product stage.\nCompare organic conversion by device and landing page before and after the deploy to identify where the deterioration is concentrated.\nValidate whether the product-stage change persists after any identified issue is corrected.",
+   "numeros_ok": 5,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 12,
+    "tokens_entrada": 39661,
+    "tokens_cache": 19874,
+    "tokens_saida": 1673,
+    "custo_usd": 0.0030139400000000005
+   },
+   "correcoes": 0,
+   "segundos": 12.9,
+   "detalhe": "canal=organico: sustentada; dispositivo=desktop: ja_explicada; dispositivo=tablet: peso_baixo; regiao=nordeste: ja_explicada"
+  },
+  {
+   "caso": "en-d11",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=organico",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "Organic conversion deterioration is concentrated at the product stage\nOverall conversion changed by −14.4%. Organic traffic is the likely cause, with the deterioration concentrated at the product stage.\nOrganic traffic is the likely cause, accounting for 102.4% of the total change. The evidence points to the product stage: its organic funnel rate changed by −45.1%, while later funnel stages were comparatively stable. The shift began on Dec 3, 2026, coinciding with a mobile-site payment-screen deployment on Dec 3, 2026; this timing does not establish that the deployment caused the change.\nCompare organic landing pages, search queries, and visitor intent before and after the shift.\nReview the mobile payment-screen deployment and verify whether it changed product-page behavior or tracking.\nValidate the product-stage funnel events and conversion instrumentation for organic visitors.",
+   "numeros_ok": 5,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 38899,
+    "tokens_cache": 16348,
+    "tokens_saida": 1829,
+    "custo_usd": 0.0033330800000000004
+   },
+   "correcoes": 0,
+   "segundos": 12.8,
+   "detalhe": "canal=organico: sustentada; regiao=norte: peso_baixo; dispositivo=desktop: ja_explicada; tipo_cliente=recorrente: ja_explicada"
+  },
+  {
+   "caso": "en-d11",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=organico",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "Organic product-stage conversion decline is the likely driver\nOverall conversion shows a variation of −14.4%. Organic traffic is the likely cause, with the largest deterioration at the product stage.\nCause probable: organic traffic accounts for 102.4% of the total change. Its conversion variation was −43.6%, driven primarily by the product-stage funnel variation of −45.1%; later funnel stages did not show a comparable decline. The change began alongside a mobile payment-screen deploy, but this coincidence does not establish causation.\nCheck the mobile payment-screen deploy for changes that could affect organic visitors at the product stage.\nCompare product-stage tracking and page behavior for organic traffic across device types to confirm the source of the decline.\nValidate the organic conversion trend after checking for tracking or implementation issues.",
+   "numeros_ok": 4,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 36996,
+    "tokens_cache": 16333,
+    "tokens_saida": 1885,
+    "custo_usd": 0.00317213
+   },
+   "correcoes": 0,
+   "segundos": 14.2,
+   "detalhe": "canal=organico: sustentada; dispositivo=desktop: ja_explicada; regiao=norte: peso_baixo; tipo_cliente=recorrente: ja_explicada; tipo_cliente=novo: ja_explicada"
+  },
+  {
+   "caso": "en-d12",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "These data do not support a conclusion\nThe metric changed by −15.9%, but no tested hypothesis explains it with enough evidence. See below what was ruled out and why.\nCheck for changes that affect every customer, such as pricing, tracking or seasonality.\nAdd new dimensions to the data, such as site version or payment method.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 9,
+    "tokens_entrada": 33276,
+    "tokens_cache": 12757,
+    "tokens_saida": 1264,
+    "custo_usd": 0.00281147
+   },
+   "correcoes": 0,
+   "segundos": 11.5,
+   "detalhe": "canal=organico: nao_concentrada; tipo_cliente=recorrente: nao_concentrada; regiao=sul: peso_baixo; tipo_cliente=novo: nao_concentrada"
+  },
+  {
+   "caso": "en-d12",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "These data do not support a conclusion\nThe metric changed by −15.9%, but no tested hypothesis explains it with enough evidence. See below what was ruled out and why.\nCheck for changes that affect every customer, such as pricing, tracking or seasonality.\nAdd new dimensions to the data, such as site version or payment method.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 40643,
+    "tokens_cache": 15989,
+    "tokens_saida": 1686,
+    "custo_usd": 0.00346829
+   },
+   "correcoes": 0,
+   "segundos": 12.6,
+   "detalhe": "canal=organico: nao_concentrada; tipo_cliente=recorrente: nao_concentrada; regiao=sul: peso_baixo; regiao=sudeste: nao_concentrada"
+  },
+  {
+   "caso": "en-d12",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "These data do not support a conclusion\nThe metric changed by −15.9%, but no tested hypothesis explains it with enough evidence. See below what was ruled out and why.\nCheck for changes that affect every customer, such as pricing, tracking or seasonality.\nAdd new dimensions to the data, such as site version or payment method.",
+   "numeros_ok": 1,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 11,
+    "tokens_entrada": 40940,
+    "tokens_cache": 21321,
+    "tokens_saida": 1479,
+    "custo_usd": 0.00291461
+   },
+   "correcoes": 0,
+   "segundos": 14.2,
+   "detalhe": "canal=organico: nao_concentrada; tipo_cliente=recorrente: nao_concentrada; regiao=sul: peso_baixo; regiao=sudeste: nao_concentrada"
+  }
+ ]
+}

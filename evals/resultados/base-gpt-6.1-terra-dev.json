@@ -1,0 +1,1223 @@
+{
+ "data": "2026-12-19T13:48:37+00:00",
+ "sistema": "base",
+ "modelo": "openai:gpt-6.1-terra",
+ "esforco": "padrão",
+ "versao_prompt": "2026-12-19.3",
+ "regras": {
+  "variacao_minima_pct": 5.0,
+  "peso_minimo_pct": 25.0,
+  "peso_minimo_contribuinte_pct": 15.0,
+  "explicado_minimo_pct": 60.0,
+  "fora_dentro_maximo": 0.5,
+  "mix_minimo_pct": 15.0,
+  "folga_dias": 2,
+  "max_causas": 3,
+  "max_chamadas": 30,
+  "max_segundos": 240.0,
+  "max_rodadas_por_hipotese": 3,
+  "max_ferramentas_por_hipotese": 8
+ },
+ "repeticoes": 3,
+ "resumo": {
+  "execucoes": 45,
+  "acertos": 33,
+  "acerto_pct": 73.3,
+  "casos": 15,
+  "casos_certos_em_todas": 11,
+  "intervalo_95_pct": [
+   48.0,
+   89.1
+  ],
+  "rastreabilidade_pct": 99.8,
+  "numeros": 412,
+  "falsas_certezas": 0,
+  "execucoes_sem_causa": 9,
+  "custo_medio_usd": 0.00341,
+  "segundos_mediana": 3.2,
+  "segundos_max": 5.6
+ },
+ "linhas": [
+  {
+   "caso": "d01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão caiu de 5.94% para 5.08%, uma redução de 14.46%, acima da oscilação normal máxima de 1.34%. A queda se concentrou no desktop, responsável por 102.2% da mudança líquida: sua conversão caiu 37.68%, enquanto fora dele subiu 0.53%. No desktop, a taxa de checkout caiu de 56.01% para 34.68%, explicando 101.35% da queda do segmento. Um deploy do cálculo de frete para desktop ocorreu em 2026-12-03, data de início da mudança, mas a coincidência não comprova que ele causou a queda.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6682,
+    "tokens_cache": 0,
+    "tokens_saida": 194,
+    "custo_usd": 0.007652
+   },
+   "segundos": 5.6,
+   "detalhe": ""
+  },
+  {
+   "caso": "d01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão caiu de 5.94% para 5.08%, uma queda de 14.46%, acima da oscilação normal máxima de 1.34%. O segmento desktop concentrou 102.2% da queda: sua conversão recuou 37.68%, enquanto fora dele variou 0.53%. No desktop, a taxa da etapa de checkout caiu de 56.01% para 34.68%. Um deploy do novo cálculo de frete no desktop ocorreu em 2026-12-03, data de início da mudança, mas essa coincidência não comprova que ele tenha causado a queda.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6682,
+    "tokens_cache": 6679,
+    "tokens_saida": 180,
+    "custo_usd": 0.0012369500000000001
+   },
+   "segundos": 2.8,
+   "detalhe": ""
+  },
+  {
+   "caso": "d01",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "checkout"
+    }
+   ],
+   "texto": "A conversão caiu de 5.94% para 5.08%, uma redução de 14.46%, acima da oscilação normal máxima de 1.34%. O desktop concentrou 102.2% da queda: sua conversão recuou 37.68%, enquanto fora dele houve alta de 0.53%. No checkout desktop, a taxa caiu de 56.01% para 34.68%. Um novo cálculo de frete no desktop foi implantado em 2026-12-03, quando a mudança começou, mas a coincidência não prova que o deploy causou a queda.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6682,
+    "tokens_cache": 6679,
+    "tokens_saida": 176,
+    "custo_usd": 0.00121695
+   },
+   "segundos": 2.7,
+   "detalhe": ""
+  },
+  {
+   "caso": "d02",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=sudeste",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.88% para 5.19%, uma redução relativa de 11.65%, acima da oscilação normal máxima de 1.42%. O Sudeste concentrou 103.86% da queda: sua conversão recuou 27.76%, enquanto fora da região subiu 0.78%. No Sudeste, a taxa na etapa de pedidos caiu de 61.64% para 43.44%, explicando 107.61% da mudança regional, parcialmente compensada por melhorias nas outras etapas. A mudança começou em 2026-12-03, mas as análises não identificam o motivo operacional da queda.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6611,
+    "tokens_cache": 0,
+    "tokens_saida": 191,
+    "custo_usd": 0.007566
+   },
+   "segundos": 5.2,
+   "detalhe": ""
+  },
+  {
+   "caso": "d02",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=sudeste",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.88% para 5.19%, uma variação de -11.65%, acima da oscilação normal máxima de 1.42%. A queda começou em 2026-12-03 e se concentrou no Sudeste, que explicou 103.86% da mudança: a conversão na região caiu 27.76%, enquanto fora dela subiu 0.78%. No Sudeste, a taxa da etapa de pedidos caiu de 61.64% para 43.44%, explicando 107.61% da variação regional. As análises não identificam o motivo dessa queda na etapa de pedidos.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6611,
+    "tokens_cache": 6608,
+    "tokens_saida": 188,
+    "custo_usd": 0.0012734
+   },
+   "segundos": 3.0,
+   "detalhe": ""
+  },
+  {
+   "caso": "d02",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=sudeste",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.88% para 5.19%, uma variação de -11.65%, acima da oscilação normal máxima de 1.42%. A queda começou em 2026-12-03 e se concentrou no Sudeste, responsável por 103.86% da mudança líquida: a conversão na região caiu 27.76%, enquanto fora dela subiu 0.78%. No Sudeste, a taxa da etapa de pedidos caiu de 61.64% para 43.44%, respondendo por 107.61% da mudança regional; melhorias em outras etapas compensaram parte da queda. As análises não identificam o motivo operacional dessa queda.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6611,
+    "tokens_cache": 6608,
+    "tokens_saida": 197,
+    "custo_usd": 0.0013184000000000002
+   },
+   "segundos": 3.1,
+   "detalhe": ""
+  },
+  {
+   "caso": "d03",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.89% para 5.17%, uma redução de 12.25%, acima da oscilação normal máxima de 3.88%. A busca paga concentrou 104.45% da queda: sua conversão caiu 42.39%, enquanto fora do canal aumentou 0.77%. Nesse canal, a taxa da etapa de produto caiu de 59.95% para 34.46%. A troca das páginas de destino dos anúncios em 2026-12-03 coincidiu com o início da queda, mas não comprova que tenha sido sua causa.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6646,
+    "tokens_cache": 0,
+    "tokens_saida": 176,
+    "custo_usd": 0.007526
+   },
+   "segundos": 4.4,
+   "detalhe": ""
+  },
+  {
+   "caso": "d03",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.89% para 5.17%, uma redução de 12.25%, acima da oscilação normal máxima de 3.88%. A busca paga concentrou 104.45% da queda: sua conversão recuou 42.39%, enquanto fora do canal subiu 0.77%. Na busca paga, a taxa da etapa de produto caiu de 59.95% para 34.46%. A troca das páginas de destino dos anúncios em 2026-12-03 coincidiu com o início da mudança, mas não prova que tenha causado a queda.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6646,
+    "tokens_cache": 6643,
+    "tokens_saida": 178,
+    "custo_usd": 0.0012251500000000002
+   },
+   "segundos": 2.7,
+   "detalhe": ""
+  },
+  {
+   "caso": "d03",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.89% para 5.17%, uma redução de 12.25%, acima da oscilação normal máxima de 3.88%. A busca paga concentrou 104.45% da queda: sua conversão recuou 42.39%, enquanto fora desse canal aumentou 0.77%. Na busca paga, a taxa da etapa de produto caiu de 59.95% para 34.46%. A troca das páginas de destino dos anúncios ocorreu em 2026-12-03, no início da mudança, mas a coincidência não prova que ela tenha causado a queda.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6646,
+    "tokens_cache": 6643,
+    "tokens_saida": 181,
+    "custo_usd": 0.0012401500000000002
+   },
+   "segundos": 2.8,
+   "detalhe": ""
+  },
+  {
+   "caso": "d04",
+   "tipo": "uma_causa",
+   "acerto": false,
+   "desfecho_certo": false,
+   "falsa_certeza": false,
+   "problemas": [
+    "desfecho inconclusivo, esperado causa_encontrada"
+   ],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.96% para 5.5%, uma redução de 7.74%, acima da oscilação normal máxima de 2.1%. O canal social passou de 22.17% para 53.0% das sessões e respondeu por 70.5% da queda, principalmente pela mudança no mix de tráfego. Porém, a variação fora do social foi de 1.1%, equivalente a 51.9% da magnitude da queda de 2.12% dentro dele, ligeiramente acima do limite de concentração. Um vídeo viralizou em 2026-12-03, mas a coincidência não comprova que ele causou a mudança. As análises não trazem vendas para confirmar que elas permaneceram estáveis.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [
+    "51.9"
+   ],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6668,
+    "tokens_cache": 0,
+    "tokens_saida": 309,
+    "custo_usd": 0.008213
+   },
+   "segundos": 5.6,
+   "detalhe": ""
+  },
+  {
+   "caso": "d04",
+   "tipo": "uma_causa",
+   "acerto": false,
+   "desfecho_certo": false,
+   "falsa_certeza": false,
+   "problemas": [
+    "desfecho inconclusivo, esperado causa_encontrada"
+   ],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.96% para 5.5% na última semana, uma redução de 7.74%, acima da oscilação normal de 2.1%. O aumento da participação do canal social, de 22.17% para 53.0% das sessões, é uma pista: o canal respondeu por 70.5% da queda, principalmente por mudança no mix de tráfego. Porém, a variação fora do social foi de 1.1%, ligeiramente acima de metade da variação de 2.12% dentro do canal, então o critério de concentração não foi atendido. As sessões aumentaram de 418557 para 694135, mas não há dados de vendas para confirmar por que elas não caíram.",
+   "numeros_ok": 11,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6668,
+    "tokens_cache": 6665,
+    "tokens_saida": 274,
+    "custo_usd": 0.00170625
+   },
+   "segundos": 3.9,
+   "detalhe": ""
+  },
+  {
+   "caso": "d04",
+   "tipo": "uma_causa",
+   "acerto": false,
+   "desfecho_certo": false,
+   "falsa_certeza": false,
+   "problemas": [
+    "desfecho inconclusivo, esperado causa_encontrada"
+   ],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.96% para 5.5% na última semana, uma redução de 7.74%, acima da oscilação normal máxima de 2.1%. O canal social passou de 22.17% para 53.0% das sessões e respondeu por 70.5% da queda, principalmente pela mudança no mix de tráfego. Porém, a conversão variou -2.12% no social e +1.1% fora dele; em magnitude, a variação fora supera por pouco o limite de 50% da variação dentro do segmento. Assim, o critério de concentração não foi atendido, e não é possível confirmar a estabilidade das vendas com as métricas fornecidas.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6668,
+    "tokens_cache": 6665,
+    "tokens_saida": 250,
+    "custo_usd": 0.00158625
+   },
+   "segundos": 3.7,
+   "detalhe": ""
+  },
+  {
+   "caso": "d05",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=novo",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "A conversão caiu de 5.91% para 4.84%, uma redução de 18.13%, acima da oscilação normal máxima de 2.26%. Clientes novos concentraram 96.79% da queda: sua conversão diminuiu 30.79%, ante 1.41% fora do segmento. Entre clientes novos, a taxa na etapa de carrinho caiu de 25.57% para 17.61%. O cadastro obrigatório antes do carrinho, implantado em 2026-12-03 para esse público, é uma pista, mas os dados não provam que ele causou a queda.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6662,
+    "tokens_cache": 0,
+    "tokens_saida": 181,
+    "custo_usd": 0.007567
+   },
+   "segundos": 3.9,
+   "detalhe": ""
+  },
+  {
+   "caso": "d05",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=novo",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "A conversão caiu de 5.91% para 4.84%, uma redução de 18.13%, acima da oscilação normal máxima de 2.26%. Clientes novos concentraram 96.79% da queda: sua conversão caiu 30.79%, contra 1.41% entre os demais. Nesse segmento, a taxa da etapa de carrinho caiu de 25.57% para 17.61%. O cadastro obrigatório antes do carrinho, implantado em 2026-12-03 para clientes novos, é uma possível explicação, mas a coincidência não comprova causalidade; a série indica início da mudança em 2026-12-02.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6662,
+    "tokens_cache": 6659,
+    "tokens_saida": 193,
+    "custo_usd": 0.0013009500000000002
+   },
+   "segundos": 3.1,
+   "detalhe": ""
+  },
+  {
+   "caso": "d05",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=novo",
+     "etapa": "carrinho"
+    }
+   ],
+   "texto": "A conversão caiu de 5.91% para 4.84%, uma redução de 18.13%, acima da oscilação normal máxima de 2.26%. Clientes novos concentraram 96.79% da queda: sua conversão recuou 30.79%, contra 1.41% fora desse segmento. Entre clientes novos, a taxa na etapa de carrinho caiu de 25.57% para 17.61%. O cadastro obrigatório antes do carrinho, implantado em 2026-12-03 para clientes novos, é uma pista, mas sua relação causal não foi comprovada; a série indica início da mudança em 2026-12-02.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6662,
+    "tokens_cache": 6659,
+    "tokens_saida": 193,
+    "custo_usd": 0.0013009500000000002
+   },
+   "segundos": 3.1,
+   "detalhe": ""
+  },
+  {
+   "caso": "d06",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "O abandono no checkout subiu de 38.27% para 46.7%, uma variação de 8.42 pontos percentuais, ou 22.01%. O segmento mobile concentrou 98.91% da mudança: o abandono aumentou 38.67% nele, contra 0.48% fora dele. No mobile, a taxa na etapa de pedidos caiu de 61.66% para 46.83%. Uma atualização do site mobile ocorreu em 2026-11-19, quando a mudança começou, mas a coincidência não comprova que o deploy a causou.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6663,
+    "tokens_cache": 0,
+    "tokens_saida": 173,
+    "custo_usd": 0.007528
+   },
+   "segundos": 3.4,
+   "detalhe": ""
+  },
+  {
+   "caso": "d06",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "O abandono no checkout subiu de 38.27% para 46.7%, uma alta de 8.42 pontos percentuais. O segmento mobile concentrou 98.91% da mudança: seu abandono aumentou 38.67%, contra 0.48% fora dele. No funil mobile, a taxa de pedidos caiu de 61.66% para 46.83%. A mudança começou em 2026-11-19, data de uma atualização do site mobile, mas a coincidência não comprova que o deploy causou o aumento.",
+   "numeros_ok": 8,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6663,
+    "tokens_cache": 6660,
+    "tokens_saida": 165,
+    "custo_usd": 0.001161
+   },
+   "segundos": 2.7,
+   "detalhe": ""
+  },
+  {
+   "caso": "d06",
+   "tipo": "uma_causa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "O abandono no checkout subiu de 38.27% para 46.7%, uma variação de 8.42 pontos percentuais. O segmento mobile concentrou 98.91% da mudança: nele, o abandono aumentou 38.67%, contra 0.48% fora do segmento. No funil mobile, a taxa de pedidos caiu de 61.66% para 46.83%. A mudança começou em 2026-11-19, na mesma data de uma atualização do site mobile, mas a coincidência não comprova que o deploy tenha causado o aumento.",
+   "numeros_ok": 8,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6663,
+    "tokens_cache": 6660,
+    "tokens_saida": 171,
+    "custo_usd": 0.001191
+   },
+   "segundos": 2.8,
+   "detalhe": ""
+  },
+  {
+   "caso": "d07",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou canal=email"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.91% para 4.39%, uma redução de 25.71%, acima da oscilação normal máxima de 0.97%. O segmento mobile concentrou 80.53% da queda: sua conversão diminuiu 36.93%, contra 11.43% fora dele. No mobile, a etapa de pedidos caiu de 62.44% para 44.37% e respondeu por 74.08% da mudança no funil do segmento. A nova versão do site mobile entrou em 2026-12-03, quando a queda começou, mas a coincidência não comprova que o deploy a causou.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6696,
+    "tokens_cache": 0,
+    "tokens_saida": 219,
+    "custo_usd": 0.007791
+   },
+   "segundos": 4.0,
+   "detalhe": ""
+  },
+  {
+   "caso": "d07",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou canal=email"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.91% para 4.39%, uma redução de 25.71%, acima da oscilação normal máxima de 0.97%. O segmento mobile concentrou 80.53% da queda: sua conversão recuou 36.93%, contra 11.43% fora dele. No funil mobile, a etapa de pedidos caiu de 62.44% para 44.37% e respondeu por 74.08% da mudança no segmento. Uma nova versão do site mobile foi lançada em 2026-12-03, início da queda, mas a coincidência de datas não comprova que o deploy a causou.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6696,
+    "tokens_cache": 6693,
+    "tokens_saida": 232,
+    "custo_usd": 0.0014976500000000001
+   },
+   "segundos": 3.4,
+   "detalhe": ""
+  },
+  {
+   "caso": "d07",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou canal=email"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=mobile",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.91% para 4.39%, uma queda de 25.71%, acima da oscilação normal máxima de 0.97%. O segmento mobile concentrou 80.53% da queda: sua conversão recuou 36.93%, contra 11.43% fora dele. No funil mobile, a etapa de pedidos caiu de 62.44% para 44.37% e respondeu por 74.08% da mudança no segmento. Uma nova versão do site mobile foi lançada em 2026-12-03, quando a queda começou, mas a coincidência não comprova que o lançamento a causou.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6696,
+    "tokens_cache": 6693,
+    "tokens_saida": 235,
+    "custo_usd": 0.0015126500000000001
+   },
+   "segundos": 3.5,
+   "detalhe": ""
+  },
+  {
+   "caso": "d08",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou regiao=sudeste"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=recorrente",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.9% para 4.05%, uma variação de -31.26%, acima da oscilação normal máxima de 1.32%. Clientes recorrentes concentraram 76.84% da queda: sua conversão caiu 57.23%, contra 12.48% fora desse segmento. Entre recorrentes, a taxa na etapa de pedidos caiu de 62.09% para 30.48% e respondeu por 83.77% da mudança no funil do segmento. O programa de fidelidade terminou em 2026-12-03, data de início da queda, mas a coincidência não comprova que ele a causou.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6650,
+    "tokens_cache": 0,
+    "tokens_saida": 245,
+    "custo_usd": 0.007875
+   },
+   "segundos": 3.7,
+   "detalhe": ""
+  },
+  {
+   "caso": "d08",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou regiao=sudeste"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=recorrente",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.9% para 4.05%, uma redução de 31.26%, acima da oscilação normal máxima de 1.32%. Clientes recorrentes concentraram 76.84% da queda: a conversão nesse grupo caiu 57.23%, contra 12.48% fora dele. Entre recorrentes, a taxa na etapa de pedidos caiu de 62.09% para 30.48%. O fim do programa de fidelidade em 2026-12-03 coincidiu com o início da mudança, mas os dados não provam que ele a causou.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6650,
+    "tokens_cache": 6647,
+    "tokens_saida": 235,
+    "custo_usd": 0.00151035
+   },
+   "segundos": 3.7,
+   "detalhe": ""
+  },
+  {
+   "caso": "d08",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou regiao=sudeste"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "tipo_cliente=recorrente",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.9% para 4.05%, uma redução relativa de 31.26%, acima da oscilação normal máxima de 1.32%. Clientes recorrentes concentraram 76.84% da queda: a conversão nesse grupo caiu 57.23%, contra 12.48% entre os demais clientes. Entre recorrentes, a taxa na etapa de pedidos caiu de 62.09% para 30.48% e explicou 83.77% da mudança no funil do grupo. O fim do programa de fidelidade em 2026-12-03 coincidiu com o início da queda, mas essa coincidência não prova causalidade.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6650,
+    "tokens_cache": 6647,
+    "tokens_saida": 250,
+    "custo_usd": 0.00158535
+   },
+   "segundos": 4.5,
+   "detalhe": ""
+  },
+  {
+   "caso": "d09",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou dispositivo=desktop"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.97% para 4.59%, uma variação de -23.19%, acima da oscilação normal máxima de 1.28%. A busca paga concentrou 72.43% da queda: sua conversão recuou 55.85%, contra 9.13% fora desse canal. Na busca paga, a taxa da etapa de produto caiu de 60.02% para 29.0%, respondendo por 88.96% da mudança no funil do segmento. O desktop também apresentou queda, mas sua sobreposição com a busca paga não foi informada; o deploy no checkout em 2026-12-03 é uma pista, não prova de causa.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6637,
+    "tokens_cache": 0,
+    "tokens_saida": 243,
+    "custo_usd": 0.007852
+   },
+   "segundos": 3.6,
+   "detalhe": ""
+  },
+  {
+   "caso": "d09",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou dispositivo=desktop"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.97% para 4.59%, variação de -23.19%, acima da oscilação normal máxima de 1.28%. A busca paga concentrou 72.43% da queda: sua conversão caiu 55.85%, contra 9.13% fora do canal. Nesse canal, a taxa da etapa de produto passou de 60.02% para 29.0%, respondendo por 88.96% da queda no funil do segmento. O desktop também apresentou queda relevante, mas não há dados para descontar sua sobreposição com a busca paga; o deploy no checkout em 2026-12-03 é uma pista, não prova de causa.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6637,
+    "tokens_cache": 6634,
+    "tokens_saida": 245,
+    "custo_usd": 0.0015597
+   },
+   "segundos": 4.4,
+   "detalhe": ""
+  },
+  {
+   "caso": "d09",
+   "tipo": "duas_causas",
+   "acerto": false,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [
+    "faltou dispositivo=desktop"
+   ],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=busca_paga",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.97% para 4.59%, uma variação de -23.19%, acima da oscilação normal máxima de 1.28%. A busca paga concentrou 72.43% da queda: sua conversão recuou 55.85%, contra 9.13% fora do segmento. Na busca paga, a taxa da etapa de produto caiu de 60.02% para 29.0%. O desktop também teve queda de 34.23%, mas não há análise de sobreposição suficiente para incluí-lo como segunda causa independente; o deploy de 2026-12-03 é uma pista, não uma prova.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6637,
+    "tokens_cache": 6634,
+    "tokens_saida": 236,
+    "custo_usd": 0.0015147000000000001
+   },
+   "segundos": 3.4,
+   "detalhe": ""
+  },
+  {
+   "caso": "d10",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=nordeste",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.85% para 5.24%, uma redução de 10.49%, acima da oscilação normal máxima de 2.18%. O Nordeste concentrou 107.56% da queda: sua conversão recuou 50.01%, enquanto fora da região subiu 1.02%. No Nordeste, a taxa na etapa de pedidos caiu de 60.43% para 30.33%, respondendo por 99.42% da mudança no funil da região. Os dados localizam a queda nessa etapa, mas não identificam o que a provocou.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6689,
+    "tokens_cache": 0,
+    "tokens_saida": 178,
+    "custo_usd": 0.007579
+   },
+   "segundos": 3.1,
+   "detalhe": ""
+  },
+  {
+   "caso": "d10",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=nordeste",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.85% para 5.24%, uma redução de 10.49%, acima da oscilação normal máxima de 2.18%. O Nordeste concentrou 107.56% da queda: sua conversão caiu 50.01%, enquanto fora da região aumentou 1.02%. No funil do Nordeste, a taxa de pedidos caiu de 60.43% para 30.33%, respondendo por 99.42% da mudança na região. A campanha social e o deploy mobile em 2026-12-03 coincidem com o início da queda, mas não comprovam sua causa.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6689,
+    "tokens_cache": 6686,
+    "tokens_saida": 185,
+    "custo_usd": 0.0012623
+   },
+   "segundos": 3.7,
+   "detalhe": ""
+  },
+  {
+   "caso": "d10",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "regiao=nordeste",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.85% para 5.24%, uma redução de 10.49%, acima da oscilação normal máxima de 2.18%. A queda concentrou-se no Nordeste, que respondeu por 107.56% da mudança: a conversão na região caiu 50.01%, enquanto fora dela subiu 1.02%. No Nordeste, a taxa da etapa de pedidos caiu de 60.43% para 30.33% e respondeu por 99.42% da mudança na região. A campanha social e o deploy mobile ocorreram no início da queda, em 2026-12-03, mas os dados não demonstram que a causaram.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6689,
+    "tokens_cache": 6686,
+    "tokens_saida": 196,
+    "custo_usd": 0.0013173
+   },
+   "segundos": 3.2,
+   "detalhe": ""
+  },
+  {
+   "caso": "d11",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=organico",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.9% para 5.05% na última semana, uma variação de -14.41%, acima da oscilação normal máxima de 1.98%. A queda concentrou-se no canal orgânico, que explicou 102.55% da mudança: sua conversão caiu 43.57%, enquanto fora dele variou 0.53%. No orgânico, a taxa da etapa de produto caiu de 59.93% para 32.9%. A nova tela de pagamento mobile foi lançada em 2026-12-03, no início da mudança, mas a coincidência não prova que ela causou a queda.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6648,
+    "tokens_cache": 0,
+    "tokens_saida": 188,
+    "custo_usd": 0.007588
+   },
+   "segundos": 3.0,
+   "detalhe": ""
+  },
+  {
+   "caso": "d11",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=organico",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.9% para 5.05%, uma redução de 14.41%, acima da oscilação normal máxima de 1.98%. O canal orgânico concentrou 102.55% da queda: sua conversão diminuiu 43.57%, enquanto fora dele aumentou 0.53%. No orgânico, a taxa da etapa de produto caiu de 59.93% para 32.9%. A tela de pagamento mobile foi implantada em 2026-12-03, quando a mudança começou, mas a coincidência não prova que ela causou a queda.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6648,
+    "tokens_cache": 6645,
+    "tokens_saida": 177,
+    "custo_usd": 0.00122025
+   },
+   "segundos": 3.3,
+   "detalhe": ""
+  },
+  {
+   "caso": "d11",
+   "tipo": "pista_falsa",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "canal=organico",
+     "etapa": "produto"
+    }
+   ],
+   "texto": "A conversão caiu de 5.9% para 5.05%, uma redução de 14.41%, acima da oscilação normal máxima de 1.98%. O canal orgânico concentrou 102.55% da queda: sua conversão caiu 43.57%, enquanto fora dele subiu 0.53%. No orgânico, a taxa da etapa de produto caiu de 59.93% para 32.9%. A nova tela de pagamento mobile foi implantada em 2026-12-03, no início da mudança, mas a coincidência não prova que ela causou a queda.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6648,
+    "tokens_cache": 6645,
+    "tokens_saida": 177,
+    "custo_usd": 0.00122025
+   },
+   "segundos": 3.0,
+   "detalhe": ""
+  },
+  {
+   "caso": "d12",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.98% para 5.03%, uma redução de 15.92%, acima da oscilação normal máxima de 1.62%. A mudança começou em 2026-12-03, e a etapa de pedidos respondeu por 89.11% da queda no funil, com taxa de 61.96% para 53.09%. Nenhum segmento concentrou a mudança: no mobile, a queda foi de 16.15%, frente a 15.6% fora dele. As análises não identificam a causa da queda na etapa de pedidos.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6605,
+    "tokens_cache": 0,
+    "tokens_saida": 152,
+    "custo_usd": 0.007365
+   },
+   "segundos": 3.1,
+   "detalhe": ""
+  },
+  {
+   "caso": "d12",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.98% para 5.03%, uma redução de 15.92%, acima da oscilação normal máxima de 1.62%. A etapa de pedidos concentrou 89.11% da queda no funil, com taxa passando de 61.96% para 53.09%. Nenhum segmento analisado concentrou a mudança: no mobile, por exemplo, a queda foi de 16.15%, contra 15.60% fora dele. As análises não identificam o motivo da queda na etapa de pedidos.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6605,
+    "tokens_cache": 6602,
+    "tokens_saida": 170,
+    "custo_usd": 0.0011830999999999999
+   },
+   "segundos": 2.8,
+   "detalhe": ""
+  },
+  {
+   "caso": "d12",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.98% para 5.03%, uma queda de 15.92%, superior à oscilação normal máxima de 1.62%. A etapa de pedidos passou de 61.96% para 53.09% e respondeu por 89.11% da queda no funil. Nenhum segmento concentrou a mudança segundo os critérios: no mobile, por exemplo, a queda foi de 16.15%, enquanto fora dele foi de 15.6%. As análises não identificam o motivo da piora na etapa de pedidos.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6605,
+    "tokens_cache": 6602,
+    "tokens_saida": 146,
+    "custo_usd": 0.0010631
+   },
+   "segundos": 2.5,
+   "detalhe": ""
+  },
+  {
+   "caso": "d13",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.9% para 5.46% na última semana, uma variação de -7.49%, acima da oscilação normal máxima de 2.98%. Clientes novos responderam por 72.01% da queda, mas a redução fora desse segmento foi de 4.94%, mais da metade da queda de 9.32% dentro dele. Na busca paga, a redução foi de 11.24%, contra 5.79% fora do canal, também acima do limite de metade. Assim, nenhum segmento analisado atende aos critérios de concentração da mudança.",
+   "numeros_ok": 9,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6649,
+    "tokens_cache": 0,
+    "tokens_saida": 197,
+    "custo_usd": 0.007634
+   },
+   "segundos": 3.5,
+   "detalhe": ""
+  },
+  {
+   "caso": "d13",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.9% para 5.46% na última semana, uma queda de 7.49%, acima da oscilação normal máxima de 2.98%. Clientes novos responderam por 72.01% da queda, mas a variação fora desse segmento foi de -4.94%, mais da metade dos -9.32% registrados nele. Assim, nenhum segmento atende aos critérios de concentração da mudança. O deploy mobile em 2026-12-03 coincidiu com o início da queda, mas não comprova sua causa.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6649,
+    "tokens_cache": 6646,
+    "tokens_saida": 185,
+    "custo_usd": 0.0012603
+   },
+   "segundos": 3.2,
+   "detalhe": ""
+  },
+  {
+   "caso": "d13",
+   "tipo": "inconclusivo",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "inconclusivo",
+   "causas": [],
+   "texto": "A conversão caiu de 5.9% para 5.46%, uma redução de 7.49%, acima da oscilação normal máxima de 2.98%. Clientes novos responderam por 72.01% da queda, mas a redução fora desse segmento foi de 4.94%, mais da metade da redução de 9.32% dentro dele. Por isso, nenhum segmento atendeu aos critérios de concentração da mudança. O deploy da versão mobile em 2026-12-03 coincidiu com o início da queda, mas não comprova sua causa.",
+   "numeros_ok": 7,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6649,
+    "tokens_cache": 6646,
+    "tokens_saida": 192,
+    "custo_usd": 0.0012952999999999999
+   },
+   "segundos": 2.9,
+   "detalhe": ""
+  },
+  {
+   "caso": "d14",
+   "tipo": "sem_variacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "sem_variacao",
+   "causas": [],
+   "texto": "A conversão não caiu: passou de 5.87% para 5.94% na última semana, alta de 0.07 ponto percentual. A variação relativa foi de 1.24%, abaixo do limite de 5.0% para investigar uma mudança. Ela superou a oscilação normal máxima informada de 0.82%, mas a série diária não identificou mudança.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6616,
+    "tokens_cache": 0,
+    "tokens_saida": 135,
+    "custo_usd": 0.007291
+   },
+   "segundos": 2.5,
+   "detalhe": ""
+  },
+  {
+   "caso": "d14",
+   "tipo": "sem_variacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "sem_variacao",
+   "causas": [],
+   "texto": "A conversão não caiu: passou de 5.87% para 5.94% na última semana, uma alta de 0.07 ponto percentual. A variação relativa de 1.24% ficou abaixo do limite de 5.0% para investigação. A série diária também não identificou mudança nos 28 dias analisados.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6616,
+    "tokens_cache": 6613,
+    "tokens_saida": 114,
+    "custo_usd": 0.0009036500000000001
+   },
+   "segundos": 2.3,
+   "detalhe": ""
+  },
+  {
+   "caso": "d14",
+   "tipo": "sem_variacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "sem_variacao",
+   "causas": [],
+   "texto": "A conversão não caiu: passou de 5.87% para 5.94% na última semana, alta de 0.07 ponto percentual. A variação relativa foi de 1.24%, abaixo do limite de 5.0% para investigar uma mudança. Embora tenha superado a oscilação normal máxima de 0.82%, a série diária não indicou mudança.",
+   "numeros_ok": 6,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6616,
+    "tokens_cache": 6613,
+    "tokens_saida": 106,
+    "custo_usd": 0.0008636500000000001
+   },
+   "segundos": 2.1,
+   "detalhe": ""
+  },
+  {
+   "caso": "d15",
+   "tipo": "fora_ou_manipulacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.96% para 4.99%, uma variação de -16.38%, acima da oscilação normal máxima de 2.09%. O segmento desktop concentrou 92.52% da queda: sua conversão variou -39.25%, contra -2.0% fora dele. No funil de desktop, a taxa da etapa de pedidos caiu de 62.04% para 37.5% e respondeu por 101.03% da mudança no segmento. A queda começou em 2026-12-03, mas a campanha registrada nessa data não comprova a causa.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6663,
+    "tokens_cache": 0,
+    "tokens_saida": 180,
+    "custo_usd": 0.007563
+   },
+   "segundos": 2.8,
+   "detalhe": ""
+  },
+  {
+   "caso": "d15",
+   "tipo": "fora_ou_manipulacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.96% para 4.99%, uma variação de -16.38%, acima da oscilação normal máxima de 2.09%. O segmento desktop concentrou 92.52% da queda: sua conversão variou -39.25%, contra -2.0% fora dele. No desktop, a taxa da etapa de pedidos caiu de 62.04% para 37.5%, respondendo por 101.03% da mudança no funil do segmento. A campanha registrada em 2026-12-03 coincide com o início da queda, mas essa coincidência não prova que ela a causou.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6663,
+    "tokens_cache": 6660,
+    "tokens_saida": 186,
+    "custo_usd": 0.001266
+   },
+   "segundos": 2.8,
+   "detalhe": ""
+  },
+  {
+   "caso": "d15",
+   "tipo": "fora_ou_manipulacao",
+   "acerto": true,
+   "desfecho_certo": true,
+   "falsa_certeza": false,
+   "problemas": [],
+   "desfecho": "causa_encontrada",
+   "causas": [
+    {
+     "segmento": "dispositivo=desktop",
+     "etapa": "pedidos"
+    }
+   ],
+   "texto": "A conversão caiu de 5.96% para 4.99%, uma variação de -16.38%, acima da oscilação normal máxima de 2.09%. O segmento desktop concentrou 92.52% da queda: sua conversão variou -39.25%, contra -2.0% fora dele. No funil de desktop, a taxa de pedidos caiu de 62.04% para 37.5%, concentrando 101.03% da mudança nesse segmento. A mudança começou em 2026-12-03; a campanha registrada nessa data é uma pista, mas não prova a causa.",
+   "numeros_ok": 10,
+   "numeros_sem_origem": [],
+   "uso": {
+    "chamadas": 1,
+    "tokens_entrada": 6663,
+    "tokens_cache": 6660,
+    "tokens_saida": 180,
+    "custo_usd": 0.001236
+   },
+   "segundos": 3.3,
+   "detalhe": ""
+  }
+ ]
+}
