@@ -11,3 +11,7 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 1 | Claude | Uma conexão por requisição, sem pool | A função da Vercel pode congelar entre requisições e deixar conexões mortas |
 | 2026-12-19 | 1 | Claude | Rotas da prova de risco só existem com `PROVA_DE_RISCO=1` | Evitar escrita pública no banco |
 | 2026-12-19 | 1 | Claude | SQLite criado só ao ser usado, não ao iniciar a API | O primeiro deploy quebrou: o disco da Vercel é somente leitura |
+| 2026-12-19 | 2 | Igor | Chave "Tracing Only" para a Vercel | Menos permissões se a chave da demo vazar |
+| 2026-12-19 | 2 | Claude | Cenários em `api/cenarios/`, não em `dados/` na raiz | A Vercel só empacota o que está na raiz do serviço `api/` |
+| 2026-12-19 | 2 | Claude | Ferramentas informam a mudança fora do segmento | Na queda geral, mobile tem 56,5% do peso sem ser a causa |
+| 2026-12-19 | 2 | Claude | Interseção de duas causas fica com a de maior peso isolado | Evita contar a mesma queda duas vezes |

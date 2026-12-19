@@ -1,0 +1,21 @@
+nome: 'Loja Aurora: frete e tráfego social'
+coluna_data: data
+dimensoes:
+- dispositivo
+- canal
+- regiao
+- tipo_cliente
+funil:
+- sessoes
+- produto
+- carrinho
+- checkout
+- pedidos
+metricas:
+  conversao:
+    numerador: pedidos
+    denominador: sessoes
+  abandono_checkout:
+    numerador: pedidos
+    denominador: checkout
+    inverter: true

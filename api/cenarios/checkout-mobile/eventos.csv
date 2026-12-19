@@ -1,0 +1,4 @@
+data,tipo,descricao,dimensao,valor
+2026-11-10,preco,Reajuste de preços no catálogo,,
+2026-12-03,deploy,Nova tela de pagamento no site mobile,dispositivo,mobile
+2026-12-04,campanha,Nova campanha de e-mail para clientes recorrentes,canal,email
