@@ -144,6 +144,23 @@ test('a conversa gravada tem todas as mensagens, e os bastidores fecham com o to
       assert.ok(tempo <= fim.ms / 1000 && tempo > 0.8 * (fim.ms / 1000), `${id}: ${tempo}`)
     }
   }
+  // Cada passo do grafo conta na mensagem certa, e não só no total.
+  const duas = reproduzir(ler('duas-causas', 'pt'))
+  assert.deepEqual(
+    TURNOS.map((turno) => registro(duas, turno).passos),
+    [
+      ['interpretar', 'medir_variacao'],
+      [],
+      ['propor_hipoteses'],
+      ['testar_hipotese', 'avaliar'],
+      ['redigir', 'verificar'],
+      [],
+    ],
+  )
+  assert.deepEqual(
+    TURNOS.map((turno) => registro(duas, turno).chamadas),
+    [1, 0, 1, 6, 1, 0],
+  )
   assert.equal(contar(['a', 'b', 'a']), 'a ×2, b')
 })
 
