@@ -1,13 +1,13 @@
 # Evals
 
-O agente acertou os 15 casos de desenvolvimento nas 3 repetições. Uma única chamada ao LLM, com os mesmos cálculos prontos, acertou 71%.
+O agente acertou os 15 casos de desenvolvimento nas 3 repetições. Uma única chamada ao LLM, com os mesmos cálculos prontos, acertou 73%.
 
 | Sistema | Modelo | Execuções certas | Casos certos nas 3 | Falsa certeza | Custo médio | Tempo mediano |
 |---|---|---|---|---|---|---|
 | **Agente** | gpt-6-luna | **45 de 45** | 15 de 15 | 0 | US$ 0,0027 | 13 s |
 | Agente | gpt-6.1-terra | 44 de 45 | 14 de 15 | 0 | US$ 0,0350 | 20 s |
-| Uma chamada | gpt-6-luna | 32 de 45 | 8 de 15 | 3 | US$ 0,0004 | 3 s |
-| Uma chamada | gpt-6.1-terra | 33 de 45 | 11 de 15 | 0 | US$ 0,0034 | 3 s |
+| Uma chamada | gpt-6-luna | 33 de 45 | 10 de 15 | 1 | US$ 0,0005 | 4 s |
+| Uma chamada | gpt-6.1-terra | 33 de 45 | 11 de 15 | 0 | US$ 0,0035 | 3 s |
 | Agente, em inglês | gpt-6-luna | 18 de 18 | 6 de 6 | 0 | US$ 0,0028 | 13 s |
 
 No agente, todos os números dos textos têm evidência de origem. Na base simples, quase todos também: 100% e 99,8%.
@@ -24,9 +24,9 @@ No agente, todos os números dos textos têm evidência de origem. Na base simpl
 
 ## Onde a chamada única falha
 
-Principalmente em duas causas: 2 acertos em 9 com `gpt-6-luna` e 0 em 9 com `gpt-6.1-terra`. Ela encontra a maior e deixa a segunda de fora, porque não consegue medir o que sobra depois de descontar a primeira.
+Principalmente em duas causas: 0 acertos em 9 execuções, com os dois modelos. Ela encontra a maior e deixa a segunda de fora, porque não consegue medir o que sobra depois de descontar a primeira.
 
-Para a comparação ser justa, ela recebe os períodos corretos, as mesmas regras de decisão e o funil de cada segmento já calculado. Antes de incluir a regra da segunda causa na instrução, o `gpt-6-luna` tinha acertado 36 de 45.
+Para a comparação ser justa, ela recebe os períodos corretos, as mesmas regras de decisão e o funil de cada segmento já calculado, e só pode responder segmentos que existem. Com versões anteriores da instrução, o `gpt-6-luna` acertou 36 e 32 de 45, e chegou a encontrar a segunda causa em alguns casos.
 
 ## O que os evals mudaram no agente
 
@@ -41,7 +41,7 @@ Na raiz do projeto, com a chave da OpenAI no `.env`. Uma rodada de desenvolvimen
 
 ```bash
 uv run --project api --env-file .env python -m evals                  # agente, 15 casos
-uv run --project api --env-file .env python -m evals --sistema base   # uma única chamada
+uv run --project api --env-file .env python -m evals --sistema base   # uma única chamada, erros são esperados
 uv run --project api --env-file .env python -m evals --grupo en       # 6 casos em inglês
 uv run --project api --env-file .env python -m evals --casos d07 d08  # só alguns, sem gravar
 ```

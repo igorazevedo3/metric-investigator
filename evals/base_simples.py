@@ -7,9 +7,10 @@ de cada segmento já pronto. O que ela não tem é investigação, nem código d
 from __future__ import annotations
 
 import json
+from typing import Any, Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, create_model
 
 from evals.casos import Caso
 from evals.nota import CausaObtida, Resposta, numeros_da_base
@@ -30,21 +31,32 @@ Escolha um desfecho:
 - inconclusivo: a métrica mudou, mas nenhum segmento concentra a mudança.
 - sem_variacao: a mudança é menor que {variacao}% ou está dentro da oscilação normal.
 - fora_do_escopo: a pergunta não busca a causa de uma mudança em uma métrica disponível.
-Liste as causas da maior para a menor. Evento na mesma data é pista, não prova.
+Liste as causas da maior para a menor, com a etapa do funil que mudou, ou mix_de_trafego se a taxa
+do segmento ficou estável e o que mudou foi a participação dele.
+Evento na mesma data é pista, não prova.
 Escreva o texto em {idioma}, de três a seis frases, com os números que sustentam a conclusão.
 Use ponto decimal, sem separador de milhar, e datas no formato AAAA-MM-DD."""
 
 
-class CausaSimples(BaseModel):
-    dimensao: str
-    segmento: str
-    etapa_funil: str = Field(description="Etapa do funil que mudou, ou vazio se for mix de tráfego")
+MIX = "mix_de_trafego"
 
 
-class RespostaSimples(BaseModel):
-    desfecho: Desfecho
-    causas: list[CausaSimples]
-    texto: str
+def _formato(dados: Base) -> type[BaseModel]:
+    """Só aceita segmentos e etapas que existem: erro de formato não é erro de análise."""
+    valores = [f"{d}={v}" for d in dados.config.dimensoes for v in dados.tabela[d].unique()]
+    segmento: Any = Literal[tuple(sorted(valores))]
+    etapa: Any = Literal[(*dados.config.funil[1:], MIX)]
+    causa = create_model(
+        "Causa",
+        segmento=(segmento, ...),
+        etapa_funil=(etapa, ...),
+    )
+    return create_model(
+        "RespostaSimples",
+        desfecho=(Desfecho, ...),
+        causas=(list[causa], ...),  # type: ignore[valid-type]
+        texto=(str, ...),
+    )
 
 
 async def responder(caso: Caso, dados: Base, modelo: Modelo, regras: Regras) -> Resposta:
@@ -82,7 +94,8 @@ async def responder(caso: Caso, dados: Base, modelo: Modelo, regras: Regras) -> 
         f"Análises: {json.dumps(entrada, ensure_ascii=False)}\n\nPergunta: {caso.pergunta}"
     )
     mensagens = [SystemMessage(instrucao), HumanMessage(conteudo)]
-    saida, uso = await modelo.estruturado("base_simples", mensagens, RespostaSimples)
+    resposta, uso = await modelo.estruturado("base_simples", mensagens, _formato(dados))
+    saida: Any = resposta
     # Os limites vêm da instrução, então citá-los também conta como número com origem.
     limites = [
         regras.peso_minimo_pct,
@@ -94,7 +107,7 @@ async def responder(caso: Caso, dados: Base, modelo: Modelo, regras: Regras) -> 
     valores = [v for e in analises.evidencias for v in e.valores.values()]
     certos, sem_origem = numeros_da_base(saida.texto, [*valores, *limites])
     causas = [
-        CausaObtida(segmento=f"{c.dimensao}={c.segmento}", etapa=c.etapa_funil or None)
+        CausaObtida(segmento=c.segmento, etapa=None if c.etapa_funil == MIX else c.etapa_funil)
         for c in saida.causas
     ]
     return Resposta(

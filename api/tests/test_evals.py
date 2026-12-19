@@ -3,8 +3,10 @@ from collections import Counter
 import pandas as pd
 import pytest
 from evals.__main__ import _dados, resumir, rodar_caso
+from evals.base_simples import _formato
 from evals.casos import DEV, EM_INGLES, RESERVADOS, Caso
 from evals.nota import CausaObtida, Resposta, corrigir, numeros_da_base, numeros_do_agente
+from pydantic import ValidationError
 
 from investigador.agente.estado import Estado, Relatorio, Teste
 from investigador.agente.regras import Regras, avaliar
@@ -147,3 +149,13 @@ def test_regras_aceitam_as_causas_plantadas(caso: Caso) -> None:
     _, causas, explicado = avaliar(analises, testes, metrica, caso.base, caso.atual, Regras())
     assert [c.hipotese_id for c in causas] == [t.hipotese_id for t in testes]
     assert explicado >= Regras().explicado_minimo_pct
+
+
+def test_base_simples_so_responde_segmento_que_existe() -> None:
+    formato = _formato(_dados(DOIS.cenario.model_dump_json()))
+    certa = {"segmento": "canal=email", "etapa_funil": "carrinho"}
+    resposta = {"desfecho": "causa_encontrada", "texto": "", "causas": [certa]}
+    formato.model_validate(resposta)
+    for errada in ({"segmento": "="}, {"segmento": "etapa_funil=carrinho"}, {"etapa_funil": ""}):
+        with pytest.raises(ValidationError):
+            formato.model_validate(resposta | {"causas": [certa | errada]})

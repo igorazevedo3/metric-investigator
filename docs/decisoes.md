@@ -28,3 +28,4 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 4 | Claude | Intervalo de confiança conta casos, não repetições | Repetir o mesmo caso não aumenta a amostra |
 | 2026-12-19 | 4 | Claude | Base simples recebe os períodos certos, os cálculos prontos e as mesmas regras | Uma comparação com base fraca não provaria nada |
 | 2026-12-19 | 4 | Igor | Aprovou ampliar a superfície da onda | O gate não cobriria `evals/` sem mudar o `verify.sh` e a configuração de testes |
+| 2026-12-19 | 4 | Igor | Apontou que a saída dos evals não atendia o esperado no roteiro | Revelou que a saída não dizia qual sistema rodou e que a chamada única podia responder um segmento em branco, o que deixava a comparação injusta |

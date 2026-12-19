@@ -47,6 +47,10 @@ from investigador.dados.gerador import Cenario, gravar  # noqa: E402
 
 RESULTADOS = Path(__file__).parent / "resultados"
 Linha = dict[str, Any]
+SISTEMAS = {
+    "agente": "AGENTE: investigação completa",
+    "base": "CHAMADA ÚNICA, sem agente: base de comparação, em que erros são esperados",
+}
 
 
 @lru_cache
@@ -208,6 +212,7 @@ async def rodar(args: argparse.Namespace) -> int:
         sys.exit("Nenhum caso com esses nomes.")
     modelo, regras = ModeloLangChain(args.modelo, args.esforco), Regras()
     nome = f"{args.sistema}-{modelo.nome.split(':')[-1]}-{args.grupo}"
+    print(f"{SISTEMAS[args.sistema]}, com {modelo.nome}\n", flush=True)
     if args.langsmith:
         linhas = await _enviar_ao_langsmith(casos, args, modelo, regras, nome)
     else:
