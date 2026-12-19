@@ -27,6 +27,60 @@ flowchart LR
     suspeita2 -.-> testa
 ```
 
+<details>
+<summary><strong>Ver o grafo completo do LangGraph</strong></summary>
+
+São 11 nós, com os nomes usados no [código](api/investigador/agente/grafo.py). Azul chama o LLM, branco é só código, e laranja é a pessoa.
+
+```mermaid
+flowchart TD
+    inicio([Pergunta]) --> interpretar
+    interpretar["<b>interpretar</b><br/>métrica e períodos"]
+    medir_variacao["<b>medir_variacao</b><br/>a mudança é real?"]
+    propor_hipoteses["<b>propor_hipoteses</b><br/>de 3 a 5 suspeitas"]
+    aguardar_aprovacao[/"<b>aguardar_aprovacao</b><br/>interrupt: salva o estado e para"/]
+    testar_hipotese[["<b>testar_hipotese</b><br/>LLM escolhe, código calcula"]]
+    avaliar["<b>avaliar</b><br/>pesos e causas"]
+    novas_hipoteses["<b>novas_hipoteses</b><br/>até 3, sem nova pausa"]
+    redigir["<b>redigir</b><br/>texto sem números"]
+    verificar["<b>verificar</b><br/>origem de cada número"]
+    analise_direcionada["<b>analise_direcionada</b><br/>mais uma suspeita"]
+    encerrar["<b>encerrar</b><br/>preenche os números"]
+
+    interpretar --> medir_variacao
+    medir_variacao --> propor_hipoteses
+    propor_hipoteses --> aguardar_aprovacao
+    aguardar_aprovacao ==>|uma execução por suspeita, em paralelo| testar_hipotese
+    testar_hipotese --> avaliar
+    avaliar -->|há causa| redigir
+    avaliar -->|nada se sustenta, 1ª vez| novas_hipoteses
+    novas_hipoteses ==> testar_hipotese
+    redigir --> verificar
+    verificar -->|texto reprovado, 1ª vez| redigir
+    verificar -->|evidência fraca, 1ª vez| analise_direcionada
+    analise_direcionada ==> testar_hipotese
+    verificar -->|aprovado ou 2ª reprovação| encerrar
+
+    interpretar -.->|fora do escopo| encerrar
+    medir_variacao -.->|sem variação| encerrar
+    aguardar_aprovacao -.->|cancelada| encerrar
+    avaliar -.->|nada se sustenta de novo| encerrar
+    encerrar --> fim([Relatório])
+
+    classDef llm fill:#dfe6ff,stroke:#2b4acb,color:#16233a
+    classDef codigo fill:#ffffff,stroke:#16233a,color:#16233a
+    classDef pessoa fill:#ffe3c2,stroke:#e07a12,color:#16233a
+    classDef ponta fill:#16233a,stroke:#16233a,color:#ffffff
+    class interpretar,propor_hipoteses,testar_hipotese,novas_hipoteses,redigir,analise_direcionada llm
+    class medir_variacao,avaliar,verificar,encerrar codigo
+    class aguardar_aprovacao pessoa
+    class inicio,fim ponta
+```
+
+Qualquer nó também pode ir direto para `encerrar` quando o LLM falha ou o limite de chamadas acaba. Nesse caso, a pessoa recebe um resultado parcial, e não um erro. Um teste compara este diagrama com as rotas do código.
+
+</details>
+
 - **Números rastreáveis.** O LLM nunca digita um número. Ele escreve códigos como `{{E1.variacao_pct}}`, e o código preenche o valor. Na página, cada número investigado abre a conta que o gerou.
 - **Pausa de verdade.** O LangGraph salva o estado e encerra a função enquanto você decide. A retomada acontece em outra requisição.
 - **Causas sem contagem dupla.** Se duas causas atingem os mesmos clientes, essa parte da queda é contada uma vez só.

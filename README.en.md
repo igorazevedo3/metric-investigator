@@ -29,6 +29,60 @@ flowchart LR
     second -.-> test
 ```
 
+<details>
+<summary><strong>See the full LangGraph graph</strong></summary>
+
+There are 11 nodes, with the names used in the [code](api/investigador/agente/grafo.py). Blue calls the LLM, white is code only, and orange is the person.
+
+```mermaid
+flowchart TD
+    inicio([Question]) --> interpretar
+    interpretar["<b>interpretar</b><br/>metric and periods"]
+    medir_variacao["<b>medir_variacao</b><br/>is the change real?"]
+    propor_hipoteses["<b>propor_hipoteses</b><br/>3 to 5 suspicions"]
+    aguardar_aprovacao[/"<b>aguardar_aprovacao</b><br/>interrupt: saves the state and stops"/]
+    testar_hipotese[["<b>testar_hipotese</b><br/>LLM chooses, code computes"]]
+    avaliar["<b>avaliar</b><br/>weights and causes"]
+    novas_hipoteses["<b>novas_hipoteses</b><br/>up to 3, with no new pause"]
+    redigir["<b>redigir</b><br/>text without numbers"]
+    verificar["<b>verificar</b><br/>source of each number"]
+    analise_direcionada["<b>analise_direcionada</b><br/>one more suspicion"]
+    encerrar["<b>encerrar</b><br/>fills in the numbers"]
+
+    interpretar --> medir_variacao
+    medir_variacao --> propor_hipoteses
+    propor_hipoteses --> aguardar_aprovacao
+    aguardar_aprovacao ==>|one run per suspicion, in parallel| testar_hipotese
+    testar_hipotese --> avaliar
+    avaliar -->|a cause was found| redigir
+    avaliar -->|nothing holds up, 1st time| novas_hipoteses
+    novas_hipoteses ==> testar_hipotese
+    redigir --> verificar
+    verificar -->|text rejected, 1st time| redigir
+    verificar -->|weak evidence, 1st time| analise_direcionada
+    analise_direcionada ==> testar_hipotese
+    verificar -->|approved, or rejected twice| encerrar
+
+    interpretar -.->|out of scope| encerrar
+    medir_variacao -.->|no real change| encerrar
+    aguardar_aprovacao -.->|cancelled| encerrar
+    avaliar -.->|nothing holds up again| encerrar
+    encerrar --> fim([Report])
+
+    classDef llm fill:#dfe6ff,stroke:#2b4acb,color:#16233a
+    classDef codigo fill:#ffffff,stroke:#16233a,color:#16233a
+    classDef pessoa fill:#ffe3c2,stroke:#e07a12,color:#16233a
+    classDef ponta fill:#16233a,stroke:#16233a,color:#ffffff
+    class interpretar,propor_hipoteses,testar_hipotese,novas_hipoteses,redigir,analise_direcionada llm
+    class medir_variacao,avaliar,verificar,encerrar codigo
+    class aguardar_aprovacao pessoa
+    class inicio,fim ponta
+```
+
+Any node can also go straight to `encerrar` (finish) when the LLM fails or the call limit runs out. The person then gets a partial result instead of an error. A test compares this diagram with the routes in the code.
+
+</details>
+
 - **Traceable numbers.** The LLM never types a number. It writes codes such as `{{E1.variacao_pct}}`, and code fills in the value. On the page, each investigated number opens the math behind it.
 - **A real pause.** LangGraph saves the state and the function ends while you decide. The run resumes in a separate request.
 - **No double counting.** If two causes hit the same customers, that part of the drop is counted only once.
