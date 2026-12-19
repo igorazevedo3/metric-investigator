@@ -27,3 +27,4 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 4 | Claude | Modelo `gpt-6-luna` mantido | 45 de 45 acertos, contra 44 de 45 do `gpt-6.1-terra`, que custa 13 vezes mais |
 | 2026-12-19 | 4 | Claude | Intervalo de confiança conta casos, não repetições | Repetir o mesmo caso não aumenta a amostra |
 | 2026-12-19 | 4 | Claude | Base simples recebe os períodos certos, os cálculos prontos e as mesmas regras | Uma comparação com base fraca não provaria nada |
+| 2026-12-19 | 4 | Igor | Aprovou ampliar a superfície da onda | O gate não cobriria `evals/` sem mudar o `verify.sh` e a configuração de testes |
