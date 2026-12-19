@@ -9,7 +9,9 @@ dependencies = [
     "langgraph-checkpoint-postgres>=3.3.0",
     "langgraph-checkpoint-sqlite>=3.2.0",
     "langsmith>=0.18.0",
+    "pandas>=3.1.2",
     "psycopg[binary]>=3.3.10",
+    "pyyaml>=6.0.5",
     "uvicorn>=0.58.0",
 ]
 
@@ -17,9 +19,11 @@ dependencies = [
 dev = [
     "httpx>=0.29.0",
     "mypy>=2.5.0",
+    "pandas-stubs>=3.1.2.261202",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.8",
+    "types-pyyaml>=6.0.12.20261217",
 ]
 
 [tool.uv]

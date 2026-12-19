@@ -93,6 +93,7 @@ Usando pesos médios dos dois períodos, a soma dos efeitos é igual à mudança
 - **Hipótese sustentada:** explica pelo menos 25% da mudança, na mesma direção, e começa em data compatível.
 - **Causa encontrada:** as causas sustentadas explicam juntas pelo menos 60%. Abaixo disso, inconclusivo.
 - **Causa principal:** a de maior peso. As demais, até duas, são contribuintes.
+- **Queda concentrada:** a mudança fora do segmento precisa ser bem menor que dentro dele. Sem isso, um segmento com muito tráfego "explicaria" qualquer queda geral. Limite definido na onda 3.
 - **Evento sozinho nunca sustenta hipótese.** Precisa coincidir com o segmento e a data.
 
 Os limites ficam em configuração e são calibrados só com os casos de desenvolvimento (seção 8).
@@ -147,7 +148,7 @@ Limitações conhecidas: trocar de rede e navegador burla o limite, e pessoas na
 ## 7. Armazenamento
 
 - **Local:** SQLite, quando `DATABASE_URL` está vazia.
-- **Demo:** Supabase, pelo Transaction pooler. Conforme a documentação, esse modo não aceita prepared statements nem pipelining; a conexão usa `prepare_threshold=None` e pool de 1.
+- **Demo:** Supabase, pelo Session pooler, com uma conexão por requisição. O Transaction pooler foi testado e descartado na onda 1, porque ignora o schema próprio.
 - As tabelas ficam em um schema próprio, fora do que a API pública do Supabase expõe.
 - Os mesmos testes de pausa, retomada e limite rodam nos dois modos.
 
@@ -211,8 +212,7 @@ Os exemplos gravados são eventos de execuções reais, exibidos pelos mesmos co
 
 ```text
 web/        Next.js
-api/        FastAPI, grafo e ferramentas
-dados/      cenários da demo e gerador
+api/        FastAPI, grafo, ferramentas, gerador e cenários da demo
 evals/      casos, execução e resultados
 docs/       desenho, decisões e processo
 scripts/    verify.sh
