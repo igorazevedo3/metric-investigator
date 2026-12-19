@@ -6,15 +6,42 @@ import type { Hipotese, HipoteseRevisada } from '@/lib/tipos'
 
 const MAXIMO = 5
 
+/** A lista pronta, depois da decisão. */
 export function Hipoteses({
   textos,
   hipoteses,
-  gravada,
+  testadas,
+}: {
+  textos: Textos
+  hipoteses: Hipotese[]
+  testadas: Set<string>
+}) {
+  const t = textos.hipoteses
+  const origens = textos.testes.origens
+  return (
+    <ul className="lista">
+      {hipoteses
+        .filter((h) => h.origem === 'agente' || h.origem === 'pessoa')
+        .map((h) => (
+          <li key={h.id} className={testadas.has(h.id) ? '' : 'fora'}>
+            <span>{h.descricao}</span>
+            <span className="selo">
+              {testadas.has(h.id) ? (origens[h.origem] ?? t.aprovada) : t.removida}
+            </span>
+          </li>
+        ))}
+    </ul>
+  )
+}
+
+/** A revisão: o agente só continua depois daqui. */
+export function Revisao({
+  textos,
+  hipoteses,
   decidir,
 }: {
   textos: Textos
   hipoteses: Hipotese[]
-  gravada: boolean
   decidir: (acao: 'aprovar' | 'cancelar', hipoteses: HipoteseRevisada[]) => void
 }) {
   const t = textos.hipoteses
@@ -33,61 +60,51 @@ export function Hipoteses({
 
   return (
     <form
-      className="hipoteses"
+      className="revisao"
       onSubmit={(evento) => {
         evento.preventDefault()
         if (escolhidas.length) decidir('aprovar', escolhidas)
       }}
     >
-      <p>{gravada ? t.gravada : t.pedir}</p>
       <ul>
-        {linhas.map((linha) =>
-          gravada ? (
-            <li key={linha.id} className="fixa">
-              {linha.descricao}
-            </li>
-          ) : (
-            <li key={linha.id} className={linha.manter ? '' : 'fora'}>
-              <input
-                type="checkbox"
-                checked={linha.manter}
-                aria-label={`${t.manter}: ${linha.descricao}`}
-                onChange={(e) => mudar(linha.id, { manter: e.target.checked })}
-              />
-              <textarea
-                value={linha.descricao}
-                aria-label={t.editar}
-                rows={2}
-                maxLength={200}
-                disabled={!linha.manter}
-                onChange={(e) => mudar(linha.id, { descricao: e.target.value })}
-              />
-            </li>
-          ),
-        )}
+        {linhas.map((linha) => (
+          <li key={linha.id} className={linha.manter ? '' : 'fora'}>
+            <input
+              type="checkbox"
+              checked={linha.manter}
+              aria-label={`${t.manter}: ${linha.descricao}`}
+              onChange={(e) => mudar(linha.id, { manter: e.target.checked })}
+            />
+            <textarea
+              value={linha.descricao}
+              aria-label={t.editar}
+              rows={2}
+              maxLength={200}
+              disabled={!linha.manter}
+              onChange={(e) => mudar(linha.id, { descricao: e.target.value })}
+            />
+          </li>
+        ))}
       </ul>
-      {!gravada && cabeMais && (
-        <label className="campo">
-          {t.nova}
-          <input
-            type="text"
-            value={nova}
-            maxLength={200}
-            placeholder={t.novaExemplo}
-            onChange={(e) => setNova(e.target.value)}
-          />
-        </label>
-      )}
+      <label className="campo">
+        {t.nova}
+        <input
+          type="text"
+          value={nova}
+          maxLength={200}
+          disabled={!cabeMais}
+          placeholder={t.novaExemplo}
+          onChange={(e) => setNova(e.target.value)}
+        />
+      </label>
       {!escolhidas.length && <p role="alert">{t.nenhuma}</p>}
       <div className="acoes">
         <button type="submit" className="principal" disabled={!escolhidas.length}>
           {t.aprovar}
         </button>
-        {!gravada && (
-          <button type="button" className="discreto" onClick={() => decidir('cancelar', [])}>
-            {t.cancelar}
-          </button>
-        )}
+        <button type="button" className="discreto" onClick={() => decidir('cancelar', [])}>
+          {t.cancelar}
+        </button>
       </div>
     </form>
   )

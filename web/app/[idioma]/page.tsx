@@ -1,5 +1,6 @@
 import { Investigador } from '@/componentes/Investigador'
 import { TrocaIdioma } from '@/componentes/TrocaIdioma'
+import { abrirGravacao, EXEMPLOS } from '@/lib/gravacoes'
 import { TEXTOS } from '@/lib/textos'
 import type { Idioma } from '@/lib/tipos'
 
@@ -11,7 +12,7 @@ export default async function Pagina({ params }: { params: Promise<{ idioma: str
   const outro = idioma === 'pt' ? 'en' : 'pt'
   return (
     <>
-      <a className="pular" href="#exemplos">
+      <a className="pular" href="#investigacao">
         {t.topo.pular}
       </a>
       <header className="topo">
@@ -26,10 +27,15 @@ export default async function Pagina({ params }: { params: Promise<{ idioma: str
           <h1>{t.abertura.titulo}</h1>
           <p>{t.abertura.texto}</p>
         </div>
-        <Investigador idioma={idioma} />
+        <div id="investigacao">
+          <Investigador idioma={idioma} primeira={await abrirGravacao(EXEMPLOS[0].id, idioma)} />
+        </div>
         <section className="medicao" aria-labelledby="titulo-medicao">
           <h2 id="titulo-medicao">{t.medicao.titulo}</h2>
-          <p>{t.medicao.texto}</p>
+          <div>
+            <p>{t.medicao.texto}</p>
+            <p>{t.medicao.conclusao}</p>
+          </div>
           <table>
             <thead>
               <tr>
@@ -51,7 +57,6 @@ export default async function Pagina({ params }: { params: Promise<{ idioma: str
               </tr>
             </tbody>
           </table>
-          <p>{t.medicao.conclusao}</p>
           <p className="nota">
             {t.medicao.ressalva}{' '}
             <a href={`${REPOSITORIO}/blob/main/evals/README.md`}>{t.medicao.link}</a>

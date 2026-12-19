@@ -36,8 +36,12 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 5 | Claude | O arquivo SQLite é preparado uma vez, sob trava | Duas requisições no primeiro uso davam "database is locked" |
 | 2026-12-19 | 6 | Igor | Página mostra nome, papel, GitHub e LinkedIn | Quem abre só a demo precisa saber de quem é e o que foi feito por agentes |
 | 2026-12-19 | 6 | Igor | Aprovou ampliar a superfície da onda para o `verify.sh` | Sem isso, uma tradução faltando passaria no CI |
-| 2026-12-19 | 6 | Claude | A barra da mudança começa hachurada e só ganha cor onde há causa com evidência | Mostra de relance quanto foi explicado, e o inconclusivo continua hachurado |
+| 2026-12-19 | 6 | Claude | A barra da mudança só ganha cor onde há causa com evidência, e o resto fica hachurado | Mostra de relance quanto foi explicado, e o inconclusivo continua hachurado |
 | 2026-12-19 | 6 | Claude | CSS comum, sem Tailwind, e testes com o executor do Node | Uma página só não justifica as dependências |
 | 2026-12-19 | 6 | Claude | Gravações em `web/gravacoes/`, baixadas só ao abrir um exemplo | Os exemplos funcionam mesmo com a API fora do ar |
 | 2026-12-19 | 6 | Claude | `pnpm dev` e `pnpm start` só aceitam conexões da própria máquina | O padrão do Next expõe a página na rede, e com ela a chave da OpenAI de quem clonou |
-| 2026-12-19 | 6 | Claude | Sair de uma investigação ao vivo inacabada pede confirmação | Cada pessoa tem uma por dia, e um clique num exemplo a descartava sem aviso |
+| 2026-12-19 | 6 | Igor | Reprovou a primeira versão da interface no roteiro: a página pulava e parecia travada | A medição confirmou saltos de 770 e 170 px, cartão vazio e nenhuma indicação de progresso |
+| 2026-12-19 | 6 | Igor | Exemplos abrem com o resultado pronto, e as etapas são navegáveis | Quem avalia tem cerca de 2 minutos, e a espera encenada escondia o valor |
+| 2026-12-19 | 6 | Igor | Visual de ferramenta de trabalho, e não de página de apresentação | Mostra um produto em uso para um líder técnico |
+| 2026-12-19 | 6 | Claude | A página só rola depois de um clique, e a moldura não muda de lugar | Conteúdo que se move sozinho foi a causa da reprovação |
+| 2026-12-19 | 6 | Claude | A investigação ao vivo tem aba e estado próprios | Ver um exemplo não interrompe a única execução do dia |

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { aplicar, restaurar, VAZIO } from '../lib/estado.ts'
-import { EXEMPLOS, espera } from '../lib/gravacoes.ts'
+import { aplicar, reproduzir, restaurar, VAZIO } from '../lib/estado.ts'
+import { duracao, ETAPAS, etapaAtual, situacao } from '../lib/etapas.ts'
+import { EXEMPLOS } from '../lib/gravacoes.ts'
+import { coresDasCausas, ocorrencias, prova, variacoes, visaoGeral } from '../lib/medidas.ts'
 import { citar, formatar, type Parte, pesoDaCausa } from '../lib/numeros.ts'
 import { nomear, TEXTOS } from '../lib/textos.ts'
 import { type Gravacao, IDIOMAS, type Tela } from '../lib/tipos.ts'
@@ -14,7 +16,7 @@ for (const { id, variacao_pct } of EXEMPLOS) {
   for (const idioma of IDIOMAS) {
     const gravacao = ler(id, idioma)
     const pausa = gravacao.antes.reduce(aplicar, VAZIO)
-    const fim = gravacao.depois.reduce(aplicar, pausa)
+    const fim = reproduzir(gravacao)
     const textos = TEXTOS[idioma]
 
     test(`${id} ${idioma}: pausa para aprovação e termina com relatório`, () => {
@@ -68,7 +70,7 @@ for (const { id, variacao_pct } of EXEMPLOS) {
       const conferir = (grupo: Record<string, string>, nome: string) => {
         if (!grupo[nome]) faltam.add(nome)
       }
-      for (const passo of fim.passos) conferir(textos.execucao.etapas, passo.nome)
+      for (const passo of fim.passos) conferir(textos.execucao.passos, passo.nome)
       for (const { motivo } of fim.relatorio?.avaliacoes ?? []) {
         conferir(textos.relatorio.motivos, motivo)
       }
@@ -113,8 +115,68 @@ test('nome desconhecido, de um CSV próprio, aparece legível', () => {
   assert.equal(nomear(TEXTOS.pt, 'app_android'), 'app android')
 })
 
-test('a gravação nunca espera demais', () => {
-  assert.equal(espera(0, 300), 100)
-  assert.equal(espera(0, 60_000), 700)
-  assert.equal(espera(500, 100), 0)
+test('depois de concluída, todas as etapas abrem e o tempo delas fecha com o total', () => {
+  for (const { id } of EXEMPLOS) {
+    const fim = reproduzir(ler(id, 'pt'))
+    assert.deepEqual(
+      ETAPAS.map((e) => situacao(fim, e)),
+      ETAPAS.map(() => 'feita'),
+    )
+    const soma = ETAPAS.reduce((total, e) => total + (duracao(fim, e) ?? 0), 0)
+    assert.ok(soma <= fim.ms / 1000 && soma > 0.8 * (fim.ms / 1000), `${id}: ${soma}`)
+  }
+})
+
+test('durante a execução, só abre a etapa atual e as que já passaram', () => {
+  const eventos = ler('duas-causas', 'pt').antes
+  const medindo = eventos
+    .slice(
+      0,
+      eventos.findIndex((e) => e.tipo === 'evidencia'),
+    )
+    .reduce(aplicar, VAZIO)
+  assert.equal(etapaAtual(medindo), 'medicao')
+  assert.deepEqual(
+    ETAPAS.map((e) => situacao(medindo, e)),
+    ['feita', 'atual', 'depois', 'depois', 'depois'],
+  )
+  assert.equal(etapaAtual(eventos.reduce(aplicar, VAZIO)), 'hipoteses')
+})
+
+test('sem mudança relevante, as etapas que não aconteceram ficam fechadas', () => {
+  const fim = reproduzir(ler('duas-causas', 'pt'))
+  assert.ok(fim.relatorio && fim.evidencias.E1)
+  const parado = {
+    ...fim,
+    hipoteses: [],
+    evidencias: { E1: fim.evidencias.E1 },
+    relatorio: { ...fim.relatorio, avaliacoes: [], causas: [] },
+  }
+  assert.deepEqual(
+    ETAPAS.map((e) => situacao(parado, e)),
+    ['feita', 'feita', 'pulada', 'pulada', 'feita'],
+  )
+})
+
+test('os gráficos mostram os valores das evidências', () => {
+  for (const { id } of EXEMPLOS) {
+    const fim = reproduzir(ler(id, 'pt'))
+    const { comparacao, funil, eventos, dimensoes } = visaoGeral(fim.evidencias)
+    assert.ok(comparacao && funil && eventos)
+    assert.equal(dimensoes.length, 4)
+    assert.equal(variacoes(funil).length, 4)
+    assert.equal(ocorrencias(eventos).length, eventos.valores.total)
+    for (const evidencia of [...dimensoes, funil]) {
+      for (const m of variacoes(evidencia)) {
+        assert.equal(fim.evidencias[m.ref.evidencia]?.valores[m.ref.chave], m.valor)
+      }
+    }
+    for (const avaliacao of fim.relatorio?.avaliacoes ?? []) {
+      const p = prova(avaliacao, fim.evidencias)
+      assert.ok(p, `${id} ${avaliacao.hipotese_id} sem comparação de dentro e fora`)
+      assert.equal(p.dentro.nome, avaliacao.segmento?.valor)
+    }
+  }
+  const causas = coresDasCausas(reproduzir(ler('duas-causas', 'pt')).relatorio)
+  assert.deepEqual(causas, { nordeste: 1, social: 2 })
 })

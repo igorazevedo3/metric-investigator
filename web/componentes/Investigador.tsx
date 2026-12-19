@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   buscar,
   type Cenarios,
@@ -9,143 +9,164 @@ import {
   listarCenarios,
   Recusada,
 } from '@/lib/api'
-import { aplicar, type Estado, restaurar, VAZIO } from '@/lib/estado'
-import { abrirGravacao, EXEMPLOS, ehExemplo, espera, type IdExemplo } from '@/lib/gravacoes'
-import { formatar, pesoDaCausa, type Referencia } from '@/lib/numeros'
-import { TEXTOS } from '@/lib/textos'
-import type { Evento, EventoGravado, Gravacao, HipoteseRevisada, Idioma } from '@/lib/tipos'
-import { Barra } from './Barra'
-import { Evidencia } from './Evidencia'
-import { Hipoteses } from './Hipoteses'
-import { Passos } from './Passos'
-import { Relatorio } from './Relatorio'
+import { aplicar, type Estado, reproduzir, restaurar, VAZIO } from '@/lib/estado'
+import { type Etapa, ehEtapa, etapaAtual } from '@/lib/etapas'
+import { abrirGravacao, EXEMPLOS, ehExemplo, type IdExemplo } from '@/lib/gravacoes'
+import { formatar } from '@/lib/numeros'
+import { TEXTOS, type Textos } from '@/lib/textos'
+import type { Evento, Gravacao, HipoteseRevisada, Idioma, Uso } from '@/lib/tipos'
+import { AoVivo, type Pedido } from './AoVivo'
+import { Painel } from './Painel'
 
-type Sessao = { pergunta: string; idioma: Idioma; gravacao: Gravacao | null }
-type Acao = { tipo: 'trocar'; estado: Estado } | { tipo: 'evento'; evento: Evento }
+type Aba = IdExemplo | 'sua'
+type Acao =
+  { tipo: 'trocar'; estado: Estado } | { tipo: 'evento'; evento: Evento & { ms?: number } }
 
 function reduzir(estado: Estado, acao: Acao): Estado {
   return acao.tipo === 'trocar' ? acao.estado : aplicar(estado, acao.evento)
 }
 
-/** O endereço guarda o que está aberto: recarregar volta ao mesmo ponto. */
-function marcarEndereco(chave?: 'exemplo' | 'investigacao', valor?: string) {
+/** O endereço guarda o que está aberto: recarregar ou enviar o link volta ao mesmo ponto. */
+function marcarEndereco(partes: Record<string, string | null>) {
   const url = new URL(window.location.href)
-  url.search = chave && valor ? `?${chave}=${encodeURIComponent(valor)}` : ''
+  for (const [chave, valor] of Object.entries(partes)) {
+    if (valor) url.searchParams.set(chave, valor)
+    else url.searchParams.delete(chave)
+  }
   window.history.replaceState(null, '', url)
 }
 
-function dormir(ms: number, sinal: AbortSignal): Promise<void> {
-  return new Promise((pronto) => {
-    const alarme = setTimeout(pronto, ms)
-    sinal.addEventListener('abort', () => {
-      clearTimeout(alarme)
-      pronto()
-    })
+function Consumo({
+  textos,
+  idioma,
+  uso,
+  ms,
+}: {
+  textos: Textos
+  idioma: Idioma
+  uso: Uso
+  ms: number
+}) {
+  const t = textos.relatorio.uso
+  const custo = uso.custo_usd.toLocaleString(idioma === 'pt' ? 'pt-BR' : 'en-US', {
+    minimumFractionDigits: 4,
+    maximumFractionDigits: 4,
   })
+  return (
+    <>
+      {uso.chamadas} {t.chamadas}, US$&nbsp;{custo}
+      {ms > 0 && `, ${Math.round(ms / 1000)} ${t.segundos}`}
+    </>
+  )
 }
 
-export function Investigador({ idioma }: { idioma: Idioma }) {
+function Cronometro({ base }: { base: number }) {
+  const [ms, setMs] = useState(base)
+  useEffect(() => {
+    const inicio = performance.now()
+    const relogio = setInterval(() => setMs(base + performance.now() - inicio), 1000)
+    return () => clearInterval(relogio)
+  }, [base])
+  return <span aria-hidden="true">, {Math.round(ms / 1000)} s</span>
+}
+
+export function Investigador({ idioma, primeira }: { idioma: Idioma; primeira: Gravacao }) {
   const textos = TEXTOS[idioma]
-  const [estado, despachar] = useReducer(reduzir, VAZIO)
-  const [sessao, setSessao] = useState<Sessao | null>(null)
-  const [aviso, setAviso] = useState('')
-  const [foco, setFoco] = useState<Referencia | null>(null)
+  const t = textos.execucao
+  const [aba, setAba] = useState<Aba>(primeira.cenario as IdExemplo)
+  const [abertas, setAbertas] = useState<Record<string, Gravacao>>({ [primeira.cenario]: primeira })
+  const [etapa, setEtapa] = useState<Etapa>('relatorio')
   const [cenarios, setCenarios] = useState<Cenarios | null>(null)
-  const [segundos, setSegundos] = useState<number | null>(null)
+
+  // A investigação ao vivo tem estado próprio: ver uma gravação não a interrompe.
+  const [vivo, despachar] = useReducer(reduzir, VAZIO)
+  const [sessao, setSessao] = useState<{ pergunta: string; idioma: Idioma } | null>(null)
+  const [pedido, setPedido] = useState<Pedido | null>(null)
+  const [aviso, setAviso] = useState('')
+  const [fixada, setFixada] = useState<Etapa | null>(null)
+  const [base, setBase] = useState(0)
   const corrente = useRef<AbortController | null>(null)
-  const pulo = useRef<AbortController | null>(null)
-  const zona = useRef<HTMLElement>(null)
 
-  const comecar = useCallback((nova: Sessao | null, inicial: Estado = VAZIO) => {
-    corrente.current?.abort()
-    const controle = new AbortController()
-    corrente.current = controle
-    setAviso('')
-    setFoco(null)
-    setSegundos(null)
-    setSessao(nova)
-    despachar({ tipo: 'trocar', estado: inicial })
-    return controle.signal
-  }, [])
+  const gravacao = aba === 'sua' ? undefined : abertas[aba]
+  const gravado = useMemo(() => (gravacao ? reproduzir(gravacao) : VAZIO), [gravacao])
 
-  const tocar = useCallback(async (eventos: EventoGravado[], sinal: AbortSignal) => {
-    pulo.current = new AbortController()
-    const pular = pulo.current.signal
-    let anterior = 0
-    for (const evento of eventos) {
-      if (!pular.aborted) await dormir(espera(anterior, evento.ms), pular)
-      if (sinal.aborted) return
-      anterior = evento.ms
-      despachar({ tipo: 'evento', evento })
-    }
-  }, [])
+  const escolher = useCallback(
+    async (nova: Aba) => {
+      if (nova !== 'sua') {
+        try {
+          const aberta = await abrirGravacao(nova, idioma)
+          setAbertas((antes) => ({ ...antes, [nova]: aberta }))
+        } catch {
+          return
+        }
+      }
+      setAba(nova)
+      marcarEndereco({ exemplo: nova === 'sua' ? null : nova })
+    },
+    [idioma],
+  )
 
   const explicar = useCallback(
-    (erro: unknown, sinal: AbortSignal) => {
-      if (sinal.aborted) return
+    (erro: unknown) => {
       const recusa = erro instanceof Recusada ? erro.recusa : null
       setAviso(recusa?.mensagem[idioma] ?? textos.erros.conexao)
     },
     [idioma, textos],
   )
 
-  const abrirExemplo = useCallback(
-    async (id: IdExemplo) => {
-      const sinal = comecar(null)
-      try {
-        const gravacao = await abrirGravacao(id, idioma)
-        if (sinal.aborted) return
-        setSessao({ pergunta: gravacao.pergunta, idioma, gravacao })
-        marcarEndereco('exemplo', id)
-        await tocar(gravacao.antes, sinal)
-      } catch (erro) {
-        explicar(erro, sinal)
-      }
-    },
-    [comecar, explicar, idioma, tocar],
-  )
-
-  async function consumir(fluxo: AsyncGenerator<Evento>, sinal: AbortSignal) {
+  async function consumir(fluxo: AsyncGenerator<Evento>, sinal: AbortSignal, decorrido: number) {
     const inicio = performance.now()
+    setBase(decorrido)
     let terminou = false
     for await (const evento of fluxo) {
       if (sinal.aborted) return
       if (evento.tipo === 'etapa' && evento.dados.nome === 'inicio' && evento.dados.id) {
-        marcarEndereco('investigacao', evento.dados.id)
+        marcarEndereco({ investigacao: evento.dados.id })
       }
       terminou =
         evento.tipo === 'relatorio' ||
         evento.tipo === 'erro' ||
         (evento.tipo === 'etapa' && evento.dados.nome === 'aguardar_aprovacao')
-      despachar({ tipo: 'evento', evento })
+      const ms = decorrido + performance.now() - inicio
+      despachar({ tipo: 'evento', evento: { ...evento, ms } })
     }
-    setSegundos((antes) => (antes ?? 0) + (performance.now() - inicio) / 1000)
     if (!terminou) throw new Recusada(null)
   }
 
-  async function investigar(dados: FormData) {
-    const pergunta = String(dados.get('pergunta') ?? '').trim()
-    const cenario = String(dados.get('cenario') ?? '')
-    const sinal = comecar({ pergunta, idioma, gravacao: null })
+  function recomecar() {
+    corrente.current?.abort()
+    const controle = new AbortController()
+    corrente.current = controle
+    setAviso('')
+    setFixada(null)
+    setSessao(null)
+    despachar({ tipo: 'trocar', estado: VAZIO })
+    marcarEndereco({ investigacao: null })
+    return controle.signal
+  }
+
+  async function investigar(novo: Pedido) {
+    const sinal = recomecar()
+    setPedido(novo)
+    setSessao({ pergunta: novo.pergunta, idioma })
     try {
-      await consumir(iniciar({ cenario, pergunta, idioma }, sinal), sinal)
+      await consumir(iniciar({ ...novo, idioma }, sinal), sinal, 0)
     } catch (erro) {
-      explicar(erro, sinal)
-      // Recusada antes de começar: não há investigação para mostrar.
-      if (erro instanceof Recusada && erro.recusa && !sinal.aborted) setSessao(null)
-      else if (!sinal.aborted) despachar({ tipo: 'trocar', estado: { ...VAZIO, fase: 'falhou' } })
+      if (sinal.aborted) return
+      explicar(erro)
+      // O formulário volta preenchido, com o motivo.
+      setSessao(null)
+      despachar({ tipo: 'trocar', estado: VAZIO })
     }
   }
 
   async function decidir(acao: 'aprovar' | 'cancelar', hipoteses: HipoteseRevisada[]) {
     const sinal = corrente.current?.signal
-    if (!sinal || !sessao) return
-    const antes = estado
+    if (!sinal) return
+    const antes = vivo
+    setAviso('')
+    setFixada(null)
     despachar({ tipo: 'evento', evento: { tipo: 'etapa', dados: { nome: 'inicio' } } })
-    if (sessao.gravacao) {
-      await tocar(sessao.gravacao.depois, sinal)
-      return
-    }
     // As incluídas e editadas ganham código novo na API, na ordem em que foram enviadas.
     const originais = new Map(antes.hipoteses.map((h) => [h.id, h.descricao]))
     const proprias = hipoteses
@@ -157,265 +178,174 @@ export function Investigador({ idioma }: { idioma: Idioma }) {
         segmento: null,
         origem: 'pessoa',
       }))
-    if (acao === 'aprovar' && proprias.length) {
+    if (proprias.length) {
       despachar({ tipo: 'evento', evento: { tipo: 'hipoteses', dados: { hipoteses: proprias } } })
     }
     try {
-      await consumir(enviarDecisao(antes.id ?? '', acao, hipoteses, sinal), sinal)
+      await consumir(enviarDecisao(antes.id ?? '', acao, hipoteses, sinal), sinal, antes.ms)
     } catch (erro) {
-      explicar(erro, sinal)
+      if (sinal.aborted) return
+      explicar(erro)
       // Sem resposta da API, a decisão pode não ter chegado: a revisão volta, para tentar de novo.
       const recusada = erro instanceof Recusada && erro.recusa !== null
-      const estado: Estado = recusada ? { ...antes, fase: 'falhou' } : antes
-      if (!sinal.aborted) despachar({ tipo: 'trocar', estado })
+      despachar({ tipo: 'trocar', estado: recusada ? { ...antes, fase: 'falhou' } : antes })
     }
-  }
-
-  const aoVivoAberta = sessao !== null && !sessao.gravacao
-  const ocupado = aoVivoAberta && estado.fase === 'rodando'
-  const podeSair = () =>
-    !(ocupado || (aoVivoAberta && estado.fase === 'aguardando')) ||
-    window.confirm(textos.erros.sair)
-
-  function fechar() {
-    if (!podeSair()) return
-    comecar(null)
-    marcarEndereco()
   }
 
   useEffect(() => {
     const controle = new AbortController()
-    listarCenarios(controle.signal)
+    corrente.current = controle
+    const { signal } = controle
+    listarCenarios(signal)
       .then(setCenarios)
       .catch(() => setCenarios({ ao_vivo: false, cenarios: [] }))
     const endereco = new URLSearchParams(window.location.search)
     const exemplo = endereco.get('exemplo')
+    const pedida = endereco.get('etapa')
     const id = endereco.get('investigacao')
-    if (ehExemplo(exemplo)) void abrirExemplo(exemplo)
-    else if (id) {
-      const sinal = comecar(null)
-      buscar(id, sinal)
+    if (ehEtapa(pedida)) setEtapa(pedida)
+    if (ehExemplo(exemplo)) void escolher(exemplo)
+    else if (id) setAba('sua')
+    if (id) {
+      buscar(id, signal)
         .then((tela) => {
-          if (sinal.aborted) return
-          setSessao({ pergunta: tela.pergunta ?? '', idioma: tela.idioma, gravacao: null })
+          setSessao({ pergunta: tela.pergunta ?? '', idioma: tela.idioma })
           despachar({ tipo: 'trocar', estado: restaurar(tela) })
           if (tela.situacao === 'executando') setAviso(textos.erros.interrompida)
         })
         .catch((erro) => {
-          if (sinal.aborted) return
+          if (signal.aborted) return
           // 422: o endereço foi digitado errado. Para quem lê, é o mesmo que não existir.
           if (erro instanceof Recusada && (erro.status === 404 || erro.status === 422)) {
             setAviso(textos.erros.expirada)
-            marcarEndereco()
-          } else explicar(erro, sinal)
+            marcarEndereco({ investigacao: null })
+          } else explicar(erro)
         })
     }
-    return () => {
-      controle.abort()
-      corrente.current?.abort()
-    }
-  }, [abrirExemplo, comecar, explicar, textos])
+    // Baixa as outras gravações logo, para a troca ser imediata.
+    for (const { id: outra } of EXEMPLOS) void abrirGravacao(outra, idioma).catch(() => null)
+    return () => corrente.current?.abort()
+  }, [escolher, explicar, idioma, textos])
+
+  const rodando = sessao !== null && vivo.fase === 'rodando'
 
   // Recarregar no meio interrompe a execução. Na aprovação não: ela é retomada.
   useEffect(() => {
-    if (!ocupado) return
+    if (!rodando) return
     const segurar = (evento: BeforeUnloadEvent) => evento.preventDefault()
     window.addEventListener('beforeunload', segurar)
     return () => window.removeEventListener('beforeunload', segurar)
-  }, [ocupado])
+  }, [rodando])
 
-  // Leva a pessoa, e o leitor de tela, ao ponto que pede atenção.
-  useEffect(() => {
-    if (!sessao || estado.fase === 'falhou') return
-    const alvo = {
-      rodando: 'h2',
-      aguardando: '.revisao h3',
-      concluida: '.relatorio h3',
-    }[estado.fase]
-    const titulo = zona.current?.querySelector<HTMLElement>(alvo)
-    titulo?.focus({ preventScroll: true })
-    titulo?.scrollIntoView({ block: estado.fase === 'rodando' ? 'start' : 'center' })
-  }, [estado.fase, sessao])
-
-  const { relatorio, evidencias } = estado
-  const gravacao = sessao?.gravacao
-  const variacao = evidencias.E1?.valores.variacao_pct
-  const fatias = (relatorio?.causas ?? []).flatMap((causa) => {
-    const alvo = relatorio?.avaliacoes.find((a) => a.hipotese_id === causa.hipotese_id)?.segmento
-    const segmento = alvo ? `${alvo.dimensao}=${alvo.valor}` : ''
-    const ref = pesoDaCausa(causa, segmento, evidencias)
-    return ref ? [{ segmento, peso: 100 * causa.peso, abrir: () => setFoco(ref) }] : []
-  })
-  const tempoGravado = gravacao
-    ? ((gravacao.antes.at(-1)?.ms ?? 0) + (gravacao.depois.at(-1)?.ms ?? 0)) / 1000
-    : null
+  const passos: Record<string, string> = t.passos
+  const passo =
+    vivo.fase === 'aguardando' ? t.passos.aguardar : passos[vivo.passos.at(-1)?.nome ?? 'iniciar']
+  const atual = etapaAtual(vivo)
+  // Depois de recarregar, falta o tempo da primeira parte, e o total seria falso.
+  const medido = vivo.passos[0]?.nome === 'interpretar'
 
   return (
     <>
-      <section id="exemplos" className="exemplos" aria-labelledby="titulo-exemplos">
-        <h2 id="titulo-exemplos">{textos.abertura.exemplos}</h2>
-        <ul>
-          {EXEMPLOS.map((exemplo) => (
-            <li key={exemplo.id}>
-              <button
-                type="button"
-                aria-pressed={gravacao?.cenario === exemplo.id}
-                onClick={() => {
-                  if (podeSair()) void abrirExemplo(exemplo.id)
-                }}
-              >
-                <span className="queda">
-                  {formatar('variacao_pct', exemplo.variacao_pct, idioma)}
-                </span>
-                <span className="pista">{textos.abertura.casos[exemplo.id]}</span>
-                <span
-                  className="resto faixa"
-                  style={{ width: `${-exemplo.variacao_pct * 5}%` }}
-                  aria-hidden="true"
-                />
-                <span className="convite">{textos.abertura.ver}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="nota">{textos.abertura.nota}</p>
-      </section>
+      <nav className="abas" aria-label={textos.abertura.escolher}>
+        {EXEMPLOS.map((exemplo) => (
+          <button
+            type="button"
+            key={exemplo.id}
+            aria-current={aba === exemplo.id ? 'true' : undefined}
+            onClick={() => void escolher(exemplo.id)}
+          >
+            <strong>{formatar('variacao_pct', exemplo.variacao_pct, idioma)}</strong>
+            <span>{textos.abertura.casos[exemplo.id]}</span>
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-current={aba === 'sua' ? 'true' : undefined}
+          onClick={() => void escolher('sua')}
+        >
+          <strong>{textos.abertura.sua}</strong>
+          <span className={rodando ? 'trabalhando' : ''}>
+            {textos.abertura.suaSituacao[sessao ? vivo.fase : 'livre']}
+          </span>
+        </button>
+      </nav>
 
-      {aviso && (
-        <p className="aviso" role="alert">
-          {aviso}
-        </p>
+      {gravacao && (
+        <Painel
+          key={aba}
+          textos={textos}
+          idioma={idioma}
+          idiomaDoTexto={idioma}
+          pergunta={gravacao.pergunta}
+          cabecalho={
+            <p>
+              {t.gravada} {formatar('', gravacao.gravado_em.slice(0, 10), idioma)},{' '}
+              {gravacao.modelo}.{' '}
+              <Consumo textos={textos} idioma={idioma} uso={gravado.uso} ms={gravado.ms} />
+            </p>
+          }
+          estado={gravado}
+          vista={etapa}
+          ver={(nova) => {
+            setEtapa(nova)
+            marcarEndereco({ etapa: nova })
+          }}
+        />
       )}
 
-      {sessao && (
-        <section ref={zona} className="investigacao" aria-labelledby="titulo-investigacao">
-          <header>
-            <div className="chamada">
-              <p className="origem">
-                {gravacao ? (
-                  <>
-                    {textos.execucao.gravada}{' '}
-                    {formatar('', gravacao.gravado_em.slice(0, 10), idioma)},{' '}
-                    {textos.execucao.modelo} {gravacao.modelo}, {textos.execucao.ritmo}
-                  </>
-                ) : (
-                  textos.execucao.aoVivo
-                )}
-              </p>
-              <h2 id="titulo-investigacao" tabIndex={-1}>
-                <span className="so-leitor">{textos.execucao.titulo}: </span>
-                {sessao.pergunta}
-              </h2>
-            </div>
-            <div className="acoes">
-              {gravacao && estado.fase === 'rodando' && (
-                <button type="button" className="discreto" onClick={() => pulo.current?.abort()}>
-                  {textos.execucao.pular}
-                </button>
-              )}
-              <button type="button" className="discreto" onClick={fechar}>
-                {textos.execucao.fechar}
-              </button>
-            </div>
-          </header>
+      {aba === 'sua' && !sessao && (
+        <AoVivo
+          textos={textos}
+          cenarios={cenarios}
+          pedido={pedido}
+          aviso={aviso}
+          investigar={(novo) => void investigar(novo)}
+        />
+      )}
 
-          {typeof variacao === 'number' && relatorio?.desfecho !== 'sem_variacao' && (
-            <Barra
-              textos={textos}
-              total={formatar('variacao_pct', variacao, idioma)}
-              fatias={fatias}
-              concluida={estado.fase === 'concluida'}
-            />
+      {aba === 'sua' && sessao && (
+        <>
+          {(aviso || vivo.erro) && (
+            <p className="aviso" role="alert">
+              {aviso || vivo.erro?.mensagem[idioma]}
+            </p>
           )}
-
-          <div className="corpo">
-            <Passos textos={textos} estado={estado} />
-            <div className="resultado">
-              {estado.fase === 'aguardando' && (
-                <section className="revisao">
-                  <h3 tabIndex={-1}>{textos.hipoteses.titulo}</h3>
-                  <Hipoteses
-                    textos={textos}
-                    hipoteses={estado.hipoteses}
-                    gravada={gravacao !== null}
-                    decidir={decidir}
-                  />
-                </section>
-              )}
-              {estado.fase === 'falhou' && estado.erro && (
-                <p className="aviso" role="alert">
-                  {estado.erro.mensagem[idioma]}
+          <Painel
+            textos={textos}
+            idioma={idioma}
+            idiomaDoTexto={sessao.idioma}
+            pergunta={sessao.pergunta}
+            cabecalho={
+              vivo.fase === 'rodando' || vivo.fase === 'aguardando' ? (
+                <p role="status" className={rodando ? 'trabalhando' : ''}>
+                  {passo}
+                  {rodando && <Cronometro base={base} />}
                 </p>
-              )}
-              {relatorio && (
-                <Relatorio
-                  textos={textos}
-                  idioma={idioma}
-                  idiomaDoTexto={sessao.idioma}
-                  estado={estado}
-                  relatorio={relatorio}
-                  segundos={tempoGravado ?? segundos}
-                  abrir={setFoco}
-                />
-              )}
-            </div>
-          </div>
-        </section>
+              ) : (
+                <>
+                  <p>
+                    {t.aoVivo}.{' '}
+                    <Consumo
+                      textos={textos}
+                      idioma={idioma}
+                      uso={vivo.uso}
+                      ms={medido ? vivo.ms : 0}
+                    />
+                  </p>
+                  <button type="button" className="ligacao" onClick={recomecar}>
+                    {t.nova}
+                  </button>
+                </>
+              )
+            }
+            estado={vivo}
+            vista={fixada ?? atual}
+            ver={(nova) => setFixada(nova === atual ? null : nova)}
+            decidir={(acao, hipoteses) => void decidir(acao, hipoteses)}
+          />
+        </>
       )}
-
-      <section className="ao-vivo" aria-labelledby="titulo-ao-vivo">
-        <h2 id="titulo-ao-vivo">{textos.aoVivo.titulo}</h2>
-        {cenarios && !cenarios.ao_vivo ? (
-          <p>{textos.aoVivo.desligado}</p>
-        ) : (
-          <>
-            <p>{textos.aoVivo.texto}</p>
-            <form
-              onSubmit={(evento) => {
-                evento.preventDefault()
-                if (podeSair()) void investigar(new FormData(evento.currentTarget))
-              }}
-            >
-              <label className="campo">
-                {textos.aoVivo.cenario}
-                <select name="cenario">
-                  {(cenarios?.cenarios ?? []).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {textos.aoVivo.nomes[c.id] ?? c.nome}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="campo">
-                {textos.aoVivo.pergunta}
-                <textarea
-                  name="pergunta"
-                  rows={2}
-                  minLength={5}
-                  maxLength={300}
-                  required
-                  defaultValue={textos.aoVivo.perguntaPadrao}
-                  aria-describedby="aviso-pergunta"
-                />
-              </label>
-              <p id="aviso-pergunta" className="nota">
-                {textos.aoVivo.aviso}
-              </p>
-              <button type="submit" className="principal" disabled={!cenarios || ocupado}>
-                {ocupado ? textos.aoVivo.ocupado : textos.aoVivo.enviar}
-              </button>
-            </form>
-          </>
-        )}
-      </section>
-
-      <Evidencia
-        textos={textos}
-        idioma={idioma}
-        evidencia={foco ? (evidencias[foco.evidencia] ?? null) : null}
-        foco={foco}
-        fechar={() => setFoco(null)}
-      />
+      {gravacao && <p className="nota rodape-das-abas">{textos.abertura.nota}</p>}
     </>
   )
 }

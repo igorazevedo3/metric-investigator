@@ -1,22 +1,23 @@
+import { formatar } from '@/lib/numeros'
 import { nomearSegmento, type Textos } from '@/lib/textos'
+import type { Idioma } from '@/lib/tipos'
 
 export type Fatia = { segmento: string; peso: number; abrir: () => void }
 
 /** A mudança inteira. Só ganha cor a parte que tem causa com evidência. */
 export function Barra({
   textos,
+  idioma,
   total,
   fatias,
-  concluida,
 }: {
   textos: Textos
+  idioma: Idioma
   total: string
   fatias: Fatia[]
-  concluida: boolean
 }) {
-  const explicado = fatias.reduce((soma, f) => soma + f.peso, 0)
-  const resto = Math.max(0, 100 - explicado)
-  const pct = (valor: number) => `${Math.round(valor)}%`
+  const resto = Math.max(0, 100 - fatias.reduce((soma, f) => soma + f.peso, 0))
+  const pct = (valor: number) => formatar('peso_pct', valor, idioma)
   return (
     <figure className="barra">
       <figcaption>
@@ -46,7 +47,7 @@ export function Barra({
         {resto > 0.5 && (
           <li>
             <span className="amostra resto" aria-hidden="true" />
-            {concluida ? textos.barra.resto : textos.barra.tudo} <strong>{pct(resto)}</strong>
+            {textos.barra.resto} <strong>{pct(resto)}</strong>
           </li>
         )}
       </ul>

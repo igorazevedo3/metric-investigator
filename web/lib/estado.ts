@@ -1,7 +1,16 @@
 // O que a tela sabe da investigação. Gravação, execução ao vivo e recarga usam a mesma função.
-import type { Evento, Evidencia, Hipotese, Recusa, Relatorio, Tela, Uso } from './tipos.ts'
+import type {
+  Evento,
+  Evidencia,
+  Gravacao,
+  Hipotese,
+  Recusa,
+  Relatorio,
+  Tela,
+  Uso,
+} from './tipos.ts'
 
-export type Passo = { nome: string; hipoteses: string[]; analises: number }
+export type Passo = { nome: string; hipoteses: string[]; ms: number }
 export type Fase = 'rodando' | 'aguardando' | 'concluida' | 'falhou'
 export type Estado = {
   fase: Fase
@@ -12,6 +21,8 @@ export type Estado = {
   relatorio: Relatorio | null
   uso: Uso
   erro: Recusa | null
+  /** Tempo de execução até o último evento, sem contar a espera pela pessoa. */
+  ms: number
 }
 
 const SEM_USO: Uso = { chamadas: 0, tokens_entrada: 0, tokens_saida: 0, custo_usd: 0 }
@@ -24,9 +35,11 @@ export const VAZIO: Estado = {
   relatorio: null,
   uso: SEM_USO,
   erro: null,
+  ms: 0,
 }
 
-export function aplicar(estado: Estado, evento: Evento): Estado {
+export function aplicar(anterior: Estado, evento: Evento & { ms?: number }): Estado {
+  const estado = { ...anterior, ms: evento.ms ?? anterior.ms }
   switch (evento.tipo) {
     case 'etapa': {
       const { nome, id, hipotese } = evento.dados
@@ -39,20 +52,15 @@ export function aplicar(estado: Estado, evento: Evento): Estado {
         const junto = { ...ultimo, hipoteses: [...ultimo.hipoteses, hipotese] }
         return { ...estado, passos: [...estado.passos.slice(0, -1), junto] }
       }
-      return { ...estado, passos: [...estado.passos, { nome, hipoteses: novas, analises: 0 }] }
+      return { ...estado, passos: [...estado.passos, { nome, hipoteses: novas, ms: estado.ms }] }
     }
     case 'hipoteses':
       return { ...estado, hipoteses: [...estado.hipoteses, ...evento.dados.hipoteses] }
-    case 'evidencia': {
-      const ultimo = estado.passos.at(-1)
+    case 'evidencia':
       return {
         ...estado,
         evidencias: { ...estado.evidencias, [evento.dados.id]: evento.dados },
-        passos: ultimo
-          ? [...estado.passos.slice(0, -1), { ...ultimo, analises: ultimo.analises + 1 }]
-          : estado.passos,
       }
-    }
     case 'custo':
       return {
         ...estado,
@@ -82,4 +90,10 @@ export function restaurar(tela: Tela): Estado {
     relatorio: tela.relatorio,
     uso: tela.uso ?? SEM_USO,
   }
+}
+
+/** A execução gravada inteira, com o tempo da segunda parte somado ao da primeira. */
+export function reproduzir({ antes, depois }: Gravacao): Estado {
+  const pausa = antes.reduce(aplicar, VAZIO)
+  return depois.map((e) => ({ ...e, ms: e.ms + pausa.ms })).reduce(aplicar, pausa)
 }

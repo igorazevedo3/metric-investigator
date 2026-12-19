@@ -18,8 +18,8 @@ const ARQUIVOS: Record<string, Record<Idioma, () => Promise<{ default: unknown }
 
 /** A variação de cada exemplo, conferida contra as gravações por teste. */
 export const EXEMPLOS = [
-  { id: 'checkout-mobile', variacao_pct: -18.6 },
   { id: 'duas-causas', variacao_pct: -19.1 },
+  { id: 'checkout-mobile', variacao_pct: -18.6 },
   { id: 'queda-geral', variacao_pct: -12.2 },
 ] as const
 export type IdExemplo = (typeof EXEMPLOS)[number]['id']
@@ -30,11 +30,4 @@ export const ehExemplo = (id: string | null): id is IdExemplo =>
 export async function abrirGravacao(id: IdExemplo, idioma: Idioma): Promise<Gravacao> {
   const arquivo = await ARQUIVOS[id]?.[idioma]()
   return arquivo?.default as Gravacao
-}
-
-const MAIOR_ESPERA_MS = 700
-
-/** Mantém o ritmo da execução real, com as esperas longas encurtadas. */
-export function espera(anterior: number, atual: number): number {
-  return Math.min(MAIOR_ESPERA_MS, Math.max(0, atual - anterior) / 3)
 }
