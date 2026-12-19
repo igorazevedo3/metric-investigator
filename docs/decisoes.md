@@ -21,3 +21,4 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 3 | Claude | Hipótese é julgada no próprio segmento. Achado do teste vira hipótese à parte, com a origem `descoberta` | O teste trocava a hipótese aprovada pela pessoa. **Muda um contrato congelado** |
 | 2026-12-19 | 3 | Claude | Limite de 30 chamadas ao LLM por investigação, não 20 | Duas rodadas com 5 hipóteses passam de 20. O uso medido ficou entre 7 e 13 |
 | 2026-12-19 | 3 | Claude | O estado salvo só reconstrói tipos de uma lista | Versões futuras do LangGraph vão bloquear tipos não registrados |
+| 2026-12-19 | 3 | Igor | Aprovou ampliar a superfície da onda e incluir a origem `descoberta` no contrato | O agente precisou de mudanças em 4 arquivos fora de `agente/` |

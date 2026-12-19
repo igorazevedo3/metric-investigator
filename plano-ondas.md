@@ -62,7 +62,7 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 ### Onda 3: Agente
 
 **Objetivo:** investigar um cenário do início ao fim pelo terminal.
-**Superfície:** `api/agente/`, testes correspondentes.
+**Superfície:** `api/agente/`, testes correspondentes. Ampliada em 2026-12-19, com aprovação do Igor, para `analise/ferramentas.py`, `armazenamento.py`, `contratos.py` e `dados/base.py`.
 
 - [ ] Um cenário de causa única chega a `causa_encontrada` com o segmento correto.
 - [ ] Os 6 desfechos têm teste com LLM simulado.
@@ -133,7 +133,7 @@ class Hipotese(BaseModel):
     dimensao: str | None
     segmento: str | None
     etapa_funil: str | None
-    origem: Literal["agente", "pessoa", "segunda_rodada"]
+    origem: Literal["agente", "pessoa", "segunda_rodada", "descoberta"]
 
 class Causa(BaseModel):
     hipotese_id: str
