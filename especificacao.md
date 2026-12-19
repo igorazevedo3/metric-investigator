@@ -250,8 +250,8 @@ Se o prazo apertar, cortar nesta ordem: gráfico, amostra em inglês, edição d
 - [ ] `./scripts/verify.sh` passa.
 - [ ] Nenhum segredo está no repositório ou no navegador.
 
-## 14. Em aberto
+## 14. Decisões que estavam em aberto
 
-- **Modelo da OpenAI:** escolhido na etapa 4, comparando acerto e custo.
+- **Modelo da OpenAI:** `gpt-6-luna`, escolhido na onda 4 ([evals](evals/README.md)).
 - **Nome do repositório:** `metric-investigator`, confirmado pelo Igor.
-- **Visibilidade do repositório:** decisão do Igor antes da publicação.
+- **Visibilidade do repositório:** público depois do merge da onda 7, com licença MIT, por decisão do Igor.
