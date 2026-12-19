@@ -17,9 +17,9 @@ export function Barras({
   textos: Textos
   idioma: Idioma
   titulo?: string
-  medidas: (Medida & { rotulo: string })[]
+  medidas: (Medida & { rotulo: string; escrito?: string })[]
   maximo: number
-  cores?: Record<string, number>
+  cores?: Record<string, number | string>
   abrir: Abrir
 }) {
   return (
@@ -32,11 +32,13 @@ export function Barras({
               <span className="rotulo">{m.rotulo}</span>
               <span className="pista-da-barra" aria-hidden="true">
                 <span
-                  className={`medida causa-${cores[m.nome] ?? 0} ${m.valor > 0 ? 'subiu' : ''}`}
+                  className={`medida causa-${cores[m.nome] ?? 0} ${m.valor > 0 && !m.escrito ? 'subiu' : ''}`}
                   style={{ width: `${Math.max(1, (100 * Math.abs(m.valor)) / maximo)}%` }}
                 />
               </span>
-              <span className="valor">{formatar('variacao_pct', m.valor, idioma)}</span>
+              <span className="valor">
+                {m.escrito ?? formatar('variacao_pct', m.valor, idioma)}
+              </span>
               <span className="so-leitor">. {textos.relatorio.verConta}</span>
             </button>
           </li>

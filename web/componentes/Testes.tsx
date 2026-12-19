@@ -1,93 +1,91 @@
-import type { Estado } from '@/lib/estado'
 import { coresDasCausas, prova } from '@/lib/medidas'
-import { formatar } from '@/lib/numeros'
-import { nomear, nomearSegmento, type Textos } from '@/lib/textos'
-import type { Avaliacao, Hipotese, Idioma } from '@/lib/tipos'
+import { nomear, nomearGrupo, nomearSegmento, type Textos } from '@/lib/textos'
+import type { Avaliacao } from '@/lib/tipos'
 import { Barras } from './Barras'
-import type { Abrir } from './Numero'
+import type { Contexto } from './Respostas'
 
-export function Testes({
-  textos,
-  idioma,
-  estado,
-  abrir,
-}: {
-  textos: Textos
-  idioma: Idioma
-  estado: Estado
-  abrir: Abrir
-}) {
+function resumir(textos: Textos, avaliacoes: Avaliacao[]): string {
+  const t = textos.testes
+  const sim = avaliacoes.filter((a) => a.status === 'sustentada').length
+  const nao = avaliacoes.length - sim
+  const contar = (modelo: string, n: number) => {
+    const frase = modelo.replace('{n}', textos.quantas[n] ?? String(n))
+    return frase.charAt(0).toUpperCase() + frase.slice(1)
+  }
+  if (!sim) return t.nenhuma
+  const partes = [sim === 1 ? t.umaSustentada : contar(t.sustentadas, sim)]
+  if (nao) partes.push(nao === 1 ? t.umaDescartada : contar(t.descartadas, nao))
+  return partes.join(' ')
+}
+
+export function Testes({ textos, idioma, estado, historia, abrir }: Contexto) {
   const t = textos.testes
   const motivos: Record<string, string> = textos.relatorio.motivos
+  const avaliacoes = estado.relatorio?.avaliacoes ?? []
   const cores = coresDasCausas(estado.relatorio)
-  const emTeste = new Set(estado.passos.flatMap((p) => p.hipoteses))
-  const avaliadas = new Map(estado.relatorio?.avaliacoes.map((a) => [a.hipotese_id, a]))
-  const lista: { hipotese: Hipotese; avaliacao?: Avaliacao }[] = estado.hipoteses
-    .filter((h) => (estado.relatorio ? avaliadas.has(h.id) : emTeste.has(h.id)))
-    .map((hipotese) => ({ hipotese, avaliacao: avaliadas.get(hipotese.id) }))
-  const provas = lista.map(({ avaliacao }) => avaliacao && prova(avaliacao, estado.evidencias))
+  // As sustentadas primeiro, da maior para a menor: a mesma ordem da resposta.
+  const lista = [...avaliacoes]
+    .sort((a, b) => {
+      const sim = Number(b.status === 'sustentada') - Number(a.status === 'sustentada')
+      return sim || (a.status === 'sustentada' ? (b.peso_pct ?? 0) - (a.peso_pct ?? 0) : 0)
+    })
+    .map((avaliacao) => ({
+      avaliacao,
+      hipotese: estado.hipoteses.find((h) => h.id === avaliacao.hipotese_id),
+      p: prova(avaliacao, estado.evidencias),
+    }))
   const maximo = Math.max(
     1,
-    ...provas.flatMap((p) => (p ? [Math.abs(p.dentro.valor), Math.abs(p.fora.valor)] : [])),
+    ...lista.flatMap(({ p }) => (p ? [Math.abs(p.dentro.valor), Math.abs(p.fora.valor)] : [])),
   )
 
   return (
-    <ul className="testes">
-      {lista.map(({ hipotese, avaliacao }, i) => {
-        const p = provas[i]
-        const sustentada = avaliacao?.status === 'sustentada'
-        const testada = Object.keys(estado.evidencias).some((id) =>
-          id.startsWith(`${hipotese.id}E`),
-        )
-        const origem = t.origens[hipotese.origem]
-        return (
-          <li key={hipotese.id}>
-            <p className="selos">
-              {avaliacao ? (
-                <span className={sustentada ? 'selo sim' : 'selo nao'}>
+    <>
+      <h2 tabIndex={-1}>{resumir(textos, avaliacoes)}</h2>
+      <p>{t.texto}</p>
+      <ul className="testes">
+        {lista.map(({ avaliacao, hipotese, p }) => {
+          const alvo = avaliacao.segmento
+          const segmento = alvo ? `${alvo.dimensao}=${alvo.valor}` : ''
+          const sustentada = avaliacao.status === 'sustentada'
+          const origem = t.origens[hipotese?.origem ?? '']
+          const nome =
+            historia?.suspeitas[segmento]?.nome ??
+            (hipotese?.origem === 'descoberta' && alvo
+              ? `${nomear(textos, alvo.dimensao)}: ${nomear(textos, alvo.valor)}`
+              : hipotese?.descricao)
+          const porque = sustentada ? historia?.causas[segmento]?.porque : undefined
+          const semContar = p?.excluindo.map((e) => nomearSegmento(textos, e)).join(', ')
+          return (
+            <li key={avaliacao.hipotese_id}>
+              <div>
+                <h3>{nome}</h3>
+                <span className={sustentada ? 'selo sim' : 'selo'}>
                   {sustentada ? t.sustentada : t.descartada}
                 </span>
-              ) : (
-                <span className={testada ? 'selo' : 'selo trabalhando'}>
-                  {testada ? t.testada : t.testando}
-                </span>
+              </div>
+              {origem && <p className="nota">{origem}</p>}
+              {p && alvo && (
+                <Barras
+                  textos={textos}
+                  idioma={idioma}
+                  medidas={[
+                    { ...p.dentro, rotulo: nomearGrupo(textos, p.dentro.nome) },
+                    { ...p.fora, nome: '', rotulo: t.outros[alvo.dimensao] ?? t.fora },
+                  ]}
+                  maximo={maximo}
+                  cores={cores}
+                  abrir={abrir}
+                />
               )}
-              {origem && <span className="origem">{origem}</span>}
-            </p>
-            <h3>
-              {hipotese.origem === 'descoberta' && avaliacao?.segmento
-                ? `${nomear(textos, avaliacao.segmento.dimensao)}: ${nomear(textos, avaliacao.segmento.valor)}`
-                : hipotese.descricao}
-            </h3>
-            {avaliacao && !sustentada && (
-              <p className="motivo">{motivos[avaliacao.motivo] ?? avaliacao.motivo}</p>
-            )}
-            {p && (
-              <Barras
-                textos={textos}
-                idioma={idioma}
-                medidas={[
-                  { ...p.dentro, rotulo: nomear(textos, p.dentro.nome) },
-                  { ...p.fora, nome: '', rotulo: t.fora },
-                ]}
-                maximo={maximo}
-                cores={cores}
-                abrir={abrir}
-              />
-            )}
-            {avaliacao && (
               <p className="nota">
-                {avaliacao.peso_pct !== null &&
-                  (sustentada || avaliacao.motivo === 'peso_baixo') &&
-                  `${t.peso}: ${formatar('peso_pct', avaliacao.peso_pct, idioma)}. `}
-                {p &&
-                  p.excluindo.length > 0 &&
-                  `${t.semContar} ${p.excluindo.map((e) => nomearSegmento(textos, e)).join(', ')}.`}
+                {porque ?? motivos[avaliacao.motivo] ?? avaliacao.motivo}
+                {!porque && semContar && ` ${t.semContar} ${semContar}.`}
               </p>
-            )}
-          </li>
-        )
-      })}
-    </ul>
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }

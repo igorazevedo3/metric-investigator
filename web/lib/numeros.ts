@@ -33,6 +33,14 @@ export function formatar(chave: string, valor: Valor, idioma: Idioma): string {
   return numero.replace('-', '−') + sufixo
 }
 
+export function dolares(valor: number, idioma: Idioma): string {
+  const numero = valor.toLocaleString(LOCAL[idioma], {
+    minimumFractionDigits: 4,
+    maximumFractionDigits: 4,
+  })
+  return idioma === 'pt' ? `US$\u00a0${numero}` : `US$${numero}`
+}
+
 export function periodo(texto: string, idioma: Idioma): string {
   const [inicio = '', fim = ''] = texto.split('..')
   return `${data(inicio, idioma)} ${idioma === 'pt' ? 'a' : 'to'} ${data(fim, idioma)}`
@@ -40,6 +48,15 @@ export function periodo(texto: string, idioma: Idioma): string {
 
 export type Referencia = { evidencia: string; chave: string }
 export type Parte = string | { texto: string; ref: Referencia }
+
+/** Troca cada {nome} do modelo por um texto ou por um número que abre a conta. */
+export function preencher(modelo: string, valores: Record<string, Parte>): Parte[] {
+  return modelo
+    .split(/\{(\w+)\}/)
+    .map((parte, i) => (i % 2 ? (valores[parte] ?? '') : parte))
+    .filter((parte) => parte !== '')
+}
+
 export type Citado = {
   titulo: Parte[]
   resumo: Parte[]

@@ -10,7 +10,13 @@ import type {
   Uso,
 } from './tipos.ts'
 
-export type Passo = { nome: string; hipoteses: string[]; ms: number }
+export type Passo = {
+  nome: string
+  hipoteses: string[]
+  ms: number
+  chamadas: number
+  custo_usd: number
+}
 export type Fase = 'rodando' | 'aguardando' | 'concluida' | 'falhou'
 export type Estado = {
   fase: Fase
@@ -52,7 +58,8 @@ export function aplicar(anterior: Estado, evento: Evento & { ms?: number }): Est
         const junto = { ...ultimo, hipoteses: [...ultimo.hipoteses, hipotese] }
         return { ...estado, passos: [...estado.passos.slice(0, -1), junto] }
       }
-      return { ...estado, passos: [...estado.passos, { nome, hipoteses: novas, ms: estado.ms }] }
+      const passo = { nome, hipoteses: novas, ms: estado.ms, chamadas: 0, custo_usd: 0 }
+      return { ...estado, passos: [...estado.passos, passo] }
     }
     case 'hipoteses':
       return { ...estado, hipoteses: [...estado.hipoteses, ...evento.dados.hipoteses] }
@@ -61,9 +68,17 @@ export function aplicar(anterior: Estado, evento: Evento & { ms?: number }): Est
         ...estado,
         evidencias: { ...estado.evidencias, [evento.dados.id]: evento.dados },
       }
-    case 'custo':
+    case 'custo': {
+      const ultimo = estado.passos.at(-1)
+      const { chamadas, custo_usd } = evento.dados
+      const cobrado = ultimo && {
+        ...ultimo,
+        chamadas: ultimo.chamadas + chamadas,
+        custo_usd: ultimo.custo_usd + custo_usd,
+      }
       return {
         ...estado,
+        passos: cobrado ? [...estado.passos.slice(0, -1), cobrado] : estado.passos,
         uso: {
           chamadas: estado.uso.chamadas + evento.dados.chamadas,
           tokens_entrada: estado.uso.tokens_entrada + evento.dados.tokens_entrada,
@@ -71,6 +86,7 @@ export function aplicar(anterior: Estado, evento: Evento & { ms?: number }): Est
           custo_usd: estado.uso.custo_usd + evento.dados.custo_usd,
         },
       }
+    }
     case 'relatorio':
       return { ...estado, fase: 'concluida', relatorio: evento.dados }
     case 'erro':

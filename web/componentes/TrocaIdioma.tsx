@@ -2,13 +2,23 @@
 
 import type { Idioma } from '@/lib/tipos'
 
-/** Leva junto o endereço da investigação aberta, para ninguém perder a execução do dia. */
-export function TrocaIdioma({ destino, texto }: { destino: Idioma; texto: string }) {
+/** Leva junto o endereço da conversa aberta, para ninguém perder o ponto em que estava. */
+export function TrocaIdioma({
+  destino,
+  texto,
+  nome,
+}: {
+  destino: Idioma
+  texto: string
+  nome: string
+}) {
   return (
     <a
+      className="idioma"
       href={`/${destino}`}
       hrefLang={destino}
       lang={destino === 'pt' ? 'pt-BR' : 'en'}
+      aria-label={nome}
       onClick={(evento) => {
         evento.currentTarget.search = window.location.search
       }}

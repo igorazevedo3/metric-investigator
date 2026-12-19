@@ -200,13 +200,16 @@ Os 25 casos também rodam em uma versão simples: uma única chamada ao LLM com 
 
 ## 10. Interface
 
-Uma página, em PT e EN:
+Uma página, em PT e EN, em formato de conversa com o agente:
 
-1. **Entrada:** exemplos gravados em destaque e opção de executar ao vivo.
-2. **Investigação:** etapas em tempo real e revisão das hipóteses.
-3. **Relatório:** causa, pesos, gráfico, hipóteses descartadas e evidências clicáveis.
+1. **Abertura:** uma história coloca o visitante no papel de quem precisa explicar a queda. A opção de executar ao vivo fica logo abaixo.
+2. **Conversa:** cinco mensagens até a resposta, uma por vez, com um único próximo passo em destaque e um atalho para a conclusão. Ao vivo, mostra as etapas em tempo real e a revisão das hipóteses.
+3. **Resposta:** causa, pesos, gráfico, hipóteses descartadas e evidências clicáveis.
+4. **Construção:** a última mensagem explica a arquitetura, os evals e o papel do Igor.
 
-Os exemplos gravados são eventos de execuções reais, exibidos pelos mesmos componentes, com data e modelo. Precisa funcionar no celular e por teclado.
+Cada mensagem tem bastidores recolhidos, com quem fez o quê, ferramentas, tempo e custo. O modo técnico abre os mesmos dados num painel lateral.
+
+Os exemplos gravados são eventos de execuções reais, exibidos pelos mesmos componentes, com data e modelo. Neles, um texto curto substitui a redação do agente nas suspeitas e na resposta, e a original fica a um clique. Os números nunca são escritos à mão. Precisa funcionar no celular e por teclado.
 
 ## 11. Repositório
 

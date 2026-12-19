@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { lerEventos } from '../lib/api.ts'
+import { HISTORIAS } from '../lib/historias.ts'
 import { formatar } from '../lib/numeros.ts'
 import { TEXTOS } from '../lib/textos.ts'
 
@@ -13,8 +14,8 @@ function folhas(valor: unknown, caminho = ''): [string, unknown][] {
 }
 
 test('PT e EN têm as mesmas chaves, todas preenchidas', () => {
-  const pt = folhas(TEXTOS.pt)
-  const en = folhas(TEXTOS.en)
+  const pt = folhas([TEXTOS.pt, HISTORIAS.pt])
+  const en = folhas([TEXTOS.en, HISTORIAS.en])
   assert.deepEqual(
     en.map(([chave]) => chave),
     pt.map(([chave]) => chave),
@@ -22,10 +23,22 @@ test('PT e EN têm as mesmas chaves, todas preenchidas', () => {
   for (const [chave, texto] of [...pt, ...en]) {
     assert.ok(typeof texto === 'string' && texto.trim(), chave)
   }
+  // Um {espaço} esquecido na tradução apareceria na tela, ou sumiria com o número.
+  const espacos = (texto: unknown) =>
+    String(texto)
+      .match(/\{\w+\}/g)
+      ?.sort() ?? []
+  pt.forEach(([chave, texto], i) => {
+    assert.deepEqual(espacos(en[i]?.[1]), espacos(texto), chave)
+  })
+  // Os números das histórias vêm das gravações, menos a hora da reunião.
+  for (const [chave, texto] of folhas(HISTORIAS)) {
+    assert.doesNotMatch(String(texto).replace(/\b(9|11) ?(h|a\.m\.)/g, ''), /\d/, chave)
+  }
 })
 
 test('nenhum texto visível fica escrito direto no componente', () => {
-  const permitidos = new Set(['Metric Investigator', 'LinkedIn', 'GitHub', 'Igor Azevedo.', 'US$'])
+  const permitidos = new Set(['Metric Investigator', 'LinkedIn', 'GitHub', 'Igor Azevedo', 'US$'])
   const pastas = ['../componentes/', '../app/[idioma]/']
   for (const pasta of pastas) {
     const nomes = readdirSync(new URL(pasta, import.meta.url)).filter((n) => n.endsWith('.tsx'))
@@ -38,6 +51,24 @@ test('nenhum texto visível fica escrito direto no componente', () => {
         assert.ok(permitidos.has(achado.trim()), `${nome}: "${achado.trim()}"`)
       }
     }
+  }
+})
+
+test('os resultados na tela são os do relatório de evals', () => {
+  const linhas = ler('../../evals/README.md').split('\n')
+  const codigo = ler('../componentes/Respostas.tsx')
+  const numero = (nome: string) => codigo.match(new RegExp(`ACERTOS = .*${nome}: (\\d+)`))?.[1]
+  for (const [nome, campo, chave] of [
+    ['Agente', 'agente', 0],
+    ['Uma chamada', 'chamada', 1],
+  ] as const) {
+    const linha = linhas.find((l) => l.includes(nome) && l.includes('gpt-6-luna')) ?? ''
+    assert.ok(linha.includes(`${numero(campo)} de ${numero('total')}`), linha)
+    const custo = linha.match(/US\$ ([\d,]+)/)?.[1] ?? 'ausente'
+    const { pt, en } = TEXTOS
+    assert.equal(pt.construcao.custo.match(/US\$ ([\d,]+\d)/g)?.[chave], `US$ ${custo}`)
+    const ingles = en.construcao.custo.match(/US\$([\d.]+\d)/g)?.[chave]
+    assert.equal(ingles, `US$${custo.replace(',', '.')}`)
   }
 })
 

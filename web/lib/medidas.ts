@@ -26,7 +26,17 @@ export function visaoGeral(evidencias: Record<string, Evidencia>) {
   }
 }
 
-export type Ocorrencia = { data: string; descricao: string; ref: Referencia }
+/** Os segmentos que mais mudaram, de todas as dimensões, na direção da mudança total. */
+export function maiores(evidencias: Record<string, Evidencia>, quantos: number): Medida[] {
+  const { comparacao, dimensoes } = visaoGeral(evidencias)
+  const sentido = Number(comparacao?.valores.variacao_pct) < 0 ? -1 : 1
+  return dimensoes
+    .flatMap(variacoes)
+    .sort((a, b) => sentido * (b.valor - a.valor))
+    .slice(0, quantos)
+}
+
+export type Ocorrencia = { data: string; tipo: string; descricao: string; ref: Referencia }
 export function ocorrencias(evidencia: Evidencia): Ocorrencia[] {
   const { valores, id } = evidencia
   return Object.keys(valores).flatMap((chave) =>
@@ -34,6 +44,7 @@ export function ocorrencias(evidencia: Evidencia): Ocorrencia[] {
       ? [
           {
             data: String(valores[chave]),
+            tipo: String(valores[chave.replace('.data', '.tipo')]),
             descricao: String(valores[chave.replace('.data', '.descricao')]),
             ref: { evidencia: id, chave: chave.replace('.data', '.descricao') },
           },

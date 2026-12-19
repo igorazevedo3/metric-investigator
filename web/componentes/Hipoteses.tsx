@@ -1,10 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import { type RefObject, useState } from 'react'
 import type { Textos } from '@/lib/textos'
 import type { Hipotese, HipoteseRevisada } from '@/lib/tipos'
 
 const MAXIMO = 5
+
+export type Rascunho = {
+  linhas: { id: string; descricao: string; manter: boolean }[]
+  nova: string
+}
 
 /** A lista pronta, depois da decisão. */
 export function Hipoteses({
@@ -34,21 +39,26 @@ export function Hipoteses({
   )
 }
 
-/** A revisão: o agente só continua depois daqui. */
+/** A revisão: o agente só continua depois daqui. Quem envia é o botão da conversa. */
 export function Revisao({
   textos,
   hipoteses,
+  rascunho,
   decidir,
 }: {
   textos: Textos
   hipoteses: Hipotese[]
+  /** Guarda o que a pessoa escreveu, para a revisão voltar igual se o envio falhar. */
+  rascunho: RefObject<Rascunho | null>
   decidir: (acao: 'aprovar' | 'cancelar', hipoteses: HipoteseRevisada[]) => void
 }) {
   const t = textos.hipoteses
-  const [linhas, setLinhas] = useState(() =>
-    hipoteses.map((h) => ({ id: h.id, descricao: h.descricao, manter: true })),
+  const [linhas, setLinhas] = useState(
+    () =>
+      rascunho.current?.linhas ??
+      hipoteses.map((h) => ({ id: h.id, descricao: h.descricao, manter: true })),
   )
-  const [nova, setNova] = useState('')
+  const [nova, setNova] = useState(rascunho.current?.nova ?? '')
   const mudar = (id: string, parte: { descricao?: string; manter?: boolean }) =>
     setLinhas(linhas.map((l) => (l.id === id ? { ...l, ...parte } : l)))
 
@@ -60,10 +70,13 @@ export function Revisao({
 
   return (
     <form
+      id="revisao"
       className="revisao"
       onSubmit={(evento) => {
         evento.preventDefault()
-        if (escolhidas.length) decidir('aprovar', escolhidas)
+        if (!escolhidas.length) return
+        rascunho.current = { linhas, nova }
+        decidir('aprovar', escolhidas)
       }}
     >
       <ul>
@@ -98,14 +111,9 @@ export function Revisao({
         />
       </label>
       {!escolhidas.length && <p role="alert">{t.nenhuma}</p>}
-      <div className="acoes">
-        <button type="submit" className="principal" disabled={!escolhidas.length}>
-          {t.aprovar}
-        </button>
-        <button type="button" className="discreto" onClick={() => decidir('cancelar', [])}>
-          {t.cancelar}
-        </button>
-      </div>
+      <button type="button" className="ligacao" onClick={() => decidir('cancelar', [])}>
+        {t.cancelar}
+      </button>
     </form>
   )
 }

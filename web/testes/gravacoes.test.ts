@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { contar, pontoAtual, pronto, registro, TURNOS, turnos } from '../lib/conversa.ts'
 import { aplicar, reproduzir, restaurar, VAZIO } from '../lib/estado.ts'
-import { duracao, ETAPAS, etapaAtual, situacao } from '../lib/etapas.ts'
 import { EXEMPLOS } from '../lib/gravacoes.ts'
-import { coresDasCausas, ocorrencias, prova, variacoes, visaoGeral } from '../lib/medidas.ts'
-import { citar, formatar, type Parte, pesoDaCausa } from '../lib/numeros.ts'
+import { HISTORIAS } from '../lib/historias.ts'
+import {
+  coresDasCausas,
+  maiores,
+  ocorrencias,
+  prova,
+  variacoes,
+  visaoGeral,
+} from '../lib/medidas.ts'
+import { citar, formatar, type Parte, pesoDaCausa, preencher } from '../lib/numeros.ts'
 import { nomear, TEXTOS } from '../lib/textos.ts'
 import { type Gravacao, IDIOMAS, type Tela } from '../lib/tipos.ts'
 
@@ -115,19 +123,58 @@ test('nome desconhecido, de um CSV próprio, aparece legível', () => {
   assert.equal(nomear(TEXTOS.pt, 'app_android'), 'app android')
 })
 
-test('depois de concluída, todas as etapas abrem e o tempo delas fecha com o total', () => {
+test('a conversa gravada tem todas as mensagens, e os bastidores fecham com o total', () => {
   for (const { id } of EXEMPLOS) {
-    const fim = reproduzir(ler(id, 'pt'))
-    assert.deepEqual(
-      ETAPAS.map((e) => situacao(fim, e)),
-      ETAPAS.map(() => 'feita'),
-    )
-    const soma = ETAPAS.reduce((total, e) => total + (duracao(fim, e) ?? 0), 0)
-    assert.ok(soma <= fim.ms / 1000 && soma > 0.8 * (fim.ms / 1000), `${id}: ${soma}`)
+    for (const idioma of IDIOMAS) {
+      const fim = reproduzir(ler(id, idioma))
+      assert.deepEqual(turnos(fim), [...TURNOS])
+      const partes = TURNOS.map((turno) => registro(fim, turno))
+      const somar = (valor: (parte: (typeof partes)[number]) => number) =>
+        partes.reduce((total, parte) => total + valor(parte), 0)
+      assert.equal(
+        somar((p) => p.chamadas),
+        fim.uso.chamadas,
+      )
+      assert.ok(Math.abs(somar((p) => p.custo_usd) - fim.uso.custo_usd) < 1e-9)
+      assert.equal(
+        somar((p) => p.doLLM.length + p.doCodigo.length),
+        Object.keys(fim.evidencias).length,
+      )
+      const tempo = somar((p) => p.segundos ?? 0)
+      assert.ok(tempo <= fim.ms / 1000 && tempo > 0.8 * (fim.ms / 1000), `${id}: ${tempo}`)
+    }
+  }
+  assert.equal(contar(['a', 'b', 'a']), 'a ×2, b')
+})
+
+test('a história cobre tudo o que foi gravado, e nada além disso', () => {
+  for (const idioma of IDIOMAS) {
+    for (const { id } of EXEMPLOS) {
+      const historia = HISTORIAS[idioma][id]
+      const { relatorio, evidencias, hipoteses } = reproduzir(ler(id, idioma))
+      // A fala e a nota da aprovação dizem "as três".
+      assert.equal(hipoteses.filter((h) => h.origem === 'agente').length, 3)
+      for (const h of hipoteses) {
+        assert.ok(historia.suspeitas[`${h.dimensao}=${h.segmento}`], `${id} ${idioma} ${h.id}`)
+      }
+      const causas = (relatorio?.causas ?? []).map((causa) => {
+        const alvo = relatorio?.avaliacoes.find((a) => a.hipotese_id === causa.hipotese_id)
+        return `${alvo?.segmento?.dimensao}=${alvo?.segmento?.valor}`
+      })
+      assert.deepEqual(Object.keys(historia.causas), causas, `${id} ${idioma}`)
+      const { eventos } = visaoGeral(evidencias)
+      assert.ok(eventos)
+      assert.deepEqual(
+        ocorrencias(eventos)
+          .map((o) => o.tipo)
+          .sort(),
+        Object.keys(historia.eventos).sort(),
+      )
+    }
   }
 })
 
-test('durante a execução, só abre a etapa atual e as que já passaram', () => {
+test('durante a execução, cada mensagem espera o que ela mostra', () => {
   const eventos = ler('duas-causas', 'pt').antes
   const medindo = eventos
     .slice(
@@ -135,27 +182,32 @@ test('durante a execução, só abre a etapa atual e as que já passaram', () =>
       eventos.findIndex((e) => e.tipo === 'evidencia'),
     )
     .reduce(aplicar, VAZIO)
-  assert.equal(etapaAtual(medindo), 'medicao')
   assert.deepEqual(
-    ETAPAS.map((e) => situacao(medindo, e)),
-    ['feita', 'atual', 'depois', 'depois', 'depois'],
+    TURNOS.filter((turno) => pronto(medindo, turno)),
+    [],
   )
-  assert.equal(etapaAtual(eventos.reduce(aplicar, VAZIO)), 'hipoteses')
+  assert.equal(pontoAtual(medindo), 1)
+  const pausa = eventos.reduce(aplicar, VAZIO)
+  assert.deepEqual(
+    TURNOS.filter((turno) => pronto(pausa, turno)),
+    ['medida', 'onde', 'suspeitas'],
+  )
+  assert.equal(pontoAtual(pausa), 3)
+  assert.equal(pontoAtual(reproduzir(ler('duas-causas', 'pt'))), 5)
 })
 
-test('sem mudança relevante, as etapas que não aconteceram ficam fechadas', () => {
+test('uma investigação que termina antes pula as mensagens que não aconteceram', () => {
   const fim = reproduzir(ler('duas-causas', 'pt'))
   assert.ok(fim.relatorio && fim.evidencias.E1)
-  const parado = {
-    ...fim,
-    hipoteses: [],
-    evidencias: { E1: fim.evidencias.E1 },
-    relatorio: { ...fim.relatorio, avaliacoes: [], causas: [] },
-  }
-  assert.deepEqual(
-    ETAPAS.map((e) => situacao(parado, e)),
-    ['feita', 'feita', 'pulada', 'pulada', 'feita'],
-  )
+  const relatorio = { ...fim.relatorio, avaliacoes: [], causas: [] }
+  const semMudanca = { ...fim, hipoteses: [], evidencias: { E1: fim.evidencias.E1 }, relatorio }
+  assert.deepEqual(turnos(semMudanca), ['medida', 'resposta', 'construcao'])
+  const foraDoEscopo = { ...semMudanca, evidencias: {} }
+  assert.deepEqual(turnos(foraDoEscopo), ['resposta', 'construcao'])
+  const cancelada = { ...fim, relatorio }
+  assert.deepEqual(turnos(cancelada), ['medida', 'onde', 'suspeitas', 'resposta', 'construcao'])
+  const parou = { ...fim, fase: 'falhou' as const, relatorio: null }
+  assert.deepEqual(turnos(parou), ['medida', 'onde', 'suspeitas'])
 })
 
 test('os gráficos mostram os valores das evidências', () => {
@@ -177,6 +229,24 @@ test('os gráficos mostram os valores das evidências', () => {
       assert.equal(p.dentro.nome, avaliacao.segmento?.valor)
     }
   }
+  const duas = reproduzir(ler('duas-causas', 'pt'))
+  assert.deepEqual(
+    maiores(duas.evidencias, 3).map((m) => m.nome),
+    ['nordeste', 'social', 'recorrente'],
+  )
+  const subindo = structuredClone(duas.evidencias)
+  if (subindo.E1) subindo.E1.valores.variacao_pct = 5
+  assert.equal(maiores(subindo, 1)[0]?.nome, 'centro_oeste')
   const causas = coresDasCausas(reproduzir(ler('duas-causas', 'pt')).relatorio)
   assert.deepEqual(causas, { nordeste: 1, social: 2 })
+})
+
+test('o modelo de frase recebe textos e números no lugar certo', () => {
+  const numero = { texto: '69,4%', ref: { evidencia: 'E1', chave: 'x' } }
+  assert.deepEqual(preencher('O frete explica {peso} da queda{fim}.', { peso: numero, fim: '' }), [
+    'O frete explica ',
+    numero,
+    ' da queda',
+    '.',
+  ])
 })

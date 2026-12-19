@@ -45,3 +45,8 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 6 | Igor | Visual de ferramenta de trabalho, e não de página de apresentação | Mostra um produto em uso para um líder técnico |
 | 2026-12-19 | 6 | Claude | A página só rola depois de um clique, e a moldura não muda de lugar | Conteúdo que se move sozinho foi a causa da reprovação |
 | 2026-12-19 | 6 | Claude | A investigação ao vivo tem aba e estado próprios | Ver um exemplo não interrompe a única execução do dia |
+| 2026-12-19 | 6 | Igor | Reprovou a segunda versão: pouco intuitiva e sem história. Pediu um protótipo antes do código | Aprovou o protótipo em conversa no canvas, e só então a interface foi refeita |
+| 2026-12-19 | 6 | Igor | A interface é uma conversa com o agente, com uma mensagem por vez. Substitui as etapas navegáveis e o visual de ferramenta | Quem chega vive o problema e sempre sabe qual é o próximo passo |
+| 2026-12-19 | 6 | Igor | Detalhes técnicos recolhidos por padrão, com um modo técnico que abre um painel lateral | A história não fica poluída, e quem avalia tecnicamente vê tudo |
+| 2026-12-19 | 6 | Claude | O texto das histórias fica separado e não contém números | Um teste confere que ele cobre tudo o que foi gravado, e os números continuam vindo das evidências |
+| 2026-12-19 | 6 | Claude | Ao vivo, a pessoa avança no ritmo dela enquanto o agente trabalha | A resposta entra no espaço já reservado, sem mover a página |
