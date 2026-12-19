@@ -52,18 +52,16 @@ async def abrir_checkpointer(config: Config) -> AsyncIterator[BaseCheckpointSave
     else:
         config.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
         async with AsyncSqliteSaver.from_conn_string(str(config.sqlite_path)) as salvador:
+            await salvador.setup()
             yield salvador
 
 
 async def preparar(config: Config) -> None:
-    """Cria o schema e as tabelas. Pode rodar mais de uma vez."""
-    if config.database_url:
-        async with _conectar(config) as conexao:
-            await conexao.execute(
-                sql.SQL("create schema if not exists {}").format(sql.Identifier(config.schema))
-            )
-            await AsyncPostgresSaver(conexao).setup()
-    else:
-        async with abrir_checkpointer(config) as salvador:
-            assert isinstance(salvador, AsyncSqliteSaver)
-            await salvador.setup()
+    """Cria o schema e as tabelas do Postgres. O SQLite se prepara sozinho ao abrir."""
+    if not config.database_url:
+        return
+    async with _conectar(config) as conexao:
+        await conexao.execute(
+            sql.SQL("create schema if not exists {}").format(sql.Identifier(config.schema))
+        )
+        await AsyncPostgresSaver(conexao).setup()

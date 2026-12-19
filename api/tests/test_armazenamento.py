@@ -2,14 +2,15 @@ import os
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from investigador.app import criar_app
 from investigador.armazenamento import ErroDeConfiguracao, abrir_checkpointer, preparar
 from investigador.config import Config
 
 
 async def test_sem_database_url_usa_arquivo_local(tmp_path: Path) -> None:
     config = Config(database_url=None, sqlite_path=tmp_path / "sub" / "estado.sqlite")
-    await preparar(config)
     async with abrir_checkpointer(config) as salvador:
         assert type(salvador).__name__ == "AsyncSqliteSaver"
     assert config.sqlite_path.exists()
@@ -40,3 +41,12 @@ async def test_tabelas_ficam_fora_do_public() -> None:
             )
             linhas = await cur.fetchall()
     assert [linha["table_schema"] for linha in linhas] == [config.schema]
+
+
+def test_api_sobe_com_disco_somente_leitura(tmp_path: Path) -> None:
+    # Reproduz a Vercel sem DATABASE_URL: criar o diretório falha com OSError.
+    bloqueio = tmp_path / "arquivo"
+    bloqueio.write_text("")
+    config = Config(database_url=None, sqlite_path=bloqueio / "estado.sqlite")
+    with TestClient(criar_app(config)) as cliente:
+        assert cliente.get("/api/saude").status_code == 200

@@ -19,3 +19,7 @@ next-env.d.ts
 # Estado local
 .vercel/
 .estado/
+
+# Gerado pelo next dev
+web/AGENTS.md
+web/CLAUDE.md

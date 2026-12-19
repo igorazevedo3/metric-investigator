@@ -10,3 +10,4 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 1 | Claude | Session pooler no lugar do Transaction pooler do Supabase | Testado: o Transaction pooler ignora o `search_path`, e as tabelas cairiam no `public`. Custo: 15 conexões simultâneas |
 | 2026-12-19 | 1 | Claude | Uma conexão por requisição, sem pool | A função da Vercel pode congelar entre requisições e deixar conexões mortas |
 | 2026-12-19 | 1 | Claude | Rotas da prova de risco só existem com `PROVA_DE_RISCO=1` | Evitar escrita pública no banco |
+| 2026-12-19 | 1 | Claude | SQLite criado só ao ser usado, não ao iniciar a API | O primeiro deploy quebrou: o disco da Vercel é somente leitura |
