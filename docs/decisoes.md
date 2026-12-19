@@ -34,3 +34,9 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 5 | Claude | Na Vercel, os limites vêm ligados, e sem segredo a API recusa investigar | Esquecer uma variável não pode liberar o gasto da chave |
 | 2026-12-19 | 5 | Claude | Conexão curta e separada para os limites | A conexão do LangGraph fica ocupada durante toda a investigação |
 | 2026-12-19 | 5 | Claude | O arquivo SQLite é preparado uma vez, sob trava | Duas requisições no primeiro uso davam "database is locked" |
+| 2026-12-19 | 6 | Igor | Página mostra nome, papel, GitHub e LinkedIn | Quem abre só a demo precisa saber de quem é e o que foi feito por agentes |
+| 2026-12-19 | 6 | Igor | Aprovou ampliar a superfície da onda para o `verify.sh` | Sem isso, uma tradução faltando passaria no CI |
+| 2026-12-19 | 6 | Claude | A barra da mudança começa hachurada e só ganha cor onde há causa com evidência | Mostra de relance quanto foi explicado, e o inconclusivo continua hachurado |
+| 2026-12-19 | 6 | Claude | CSS comum, sem Tailwind, e testes com o executor do Node | Uma página só não justifica as dependências |
+| 2026-12-19 | 6 | Claude | Gravações em `web/gravacoes/`, baixadas só ao abrir um exemplo | Os exemplos funcionam mesmo com a API fora do ar |
+| 2026-12-19 | 6 | Claude | `pnpm dev` e `pnpm start` só aceitam conexões da própria máquina | O padrão do Next expõe a página na rede, e com ela a chave da OpenAI de quem clonou |

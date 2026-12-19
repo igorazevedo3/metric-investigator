@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { lerEventos } from '../lib/api.ts'
+import { formatar } from '../lib/numeros.ts'
+import { TEXTOS } from '../lib/textos.ts'
+
+const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url), 'utf8')
+
+function folhas(valor: unknown, caminho = ''): [string, unknown][] {
+  if (typeof valor !== 'object' || valor === null) return [[caminho, valor]]
+  return Object.entries(valor).flatMap(([chave, v]) => folhas(v, `${caminho}.${chave}`))
+}
+
+test('PT e EN têm as mesmas chaves, todas preenchidas', () => {
+  const pt = folhas(TEXTOS.pt)
+  const en = folhas(TEXTOS.en)
+  assert.deepEqual(
+    en.map(([chave]) => chave),
+    pt.map(([chave]) => chave),
+  )
+  for (const [chave, texto] of [...pt, ...en]) {
+    assert.ok(typeof texto === 'string' && texto.trim(), chave)
+  }
+})
+
+test('nenhum texto visível fica escrito direto no componente', () => {
+  const permitidos = new Set(['Metric Investigator', 'LinkedIn', 'GitHub', 'Igor Azevedo.', 'US$'])
+  const pastas = ['../componentes/', '../app/[idioma]/']
+  for (const pasta of pastas) {
+    const nomes = readdirSync(new URL(pasta, import.meta.url)).filter((n) => n.endsWith('.tsx'))
+    assert.ok(nomes.length > 0)
+    for (const nome of nomes) {
+      const codigo = ler(pasta + nome)
+      const entreTags = [...codigo.matchAll(/(?<!=)>([^<>{}=;()]*\p{L}{2,}[^<>{}=;()]*)<\//gu)]
+      const atributos = [...codigo.matchAll(/(?:aria-label|placeholder|title|alt)="([^"]+)"/g)]
+      for (const [, achado = ''] of [...entreTags, ...atributos]) {
+        assert.ok(permitidos.has(achado.trim()), `${nome}: "${achado.trim()}"`)
+      }
+    }
+  }
+})
+
+test('a API e a tela conhecem os mesmos motivos e desfechos', () => {
+  const contratos = ler('../../api/investigador/contratos.py')
+  const mensagens = ler('../../api/investigador/agente/mensagens.py')
+  const literais = contratos.match(/^Desfecho = Literal\[([^\]]+)\]/m)?.[1] ?? ''
+  const desfechos = [...literais.matchAll(/"(\w+)"/g)].map((m) => m[1])
+  const trecho = mensagens.match(/^MOTIVOS[^{]*\{([\s\S]*?)^\}/m)?.[1] ?? ''
+  const motivos = [...trecho.matchAll(/^ {4}"(\w+)"/gm)].map((m) => m[1])
+  assert.ok(desfechos.length > 0 && motivos.length > 0)
+  for (const { relatorio } of Object.values(TEXTOS)) {
+    assert.deepEqual(Object.keys(relatorio.desfechos).sort(), desfechos.sort())
+    for (const motivo of motivos) assert.ok(motivo && motivo in relatorio.motivos, motivo)
+  }
+})
+
+test('a tela formata os números como a API', () => {
+  const casos: [string, number | string][] = [
+    ['variacao_pct', -18.619980999729403],
+    ['x.peso_pct', 1234.56],
+    ['variacao_pp', -1.1381],
+    ['sessoes_base', 418842],
+    ['inicio_da_mudanca', '2026-12-03'],
+    ['1.segmento', 'canal=social'],
+  ]
+  const esperados = {
+    pt: ['−18,6%', '1.234,6%', '−1,14 p.p.', '418.842', '03/12/2026', 'social'],
+    en: ['−18.6%', '1,234.6%', '−1.14 pp', '418,842', 'Dec 3, 2026', 'social'],
+  }
+  for (const idioma of ['pt', 'en'] as const) {
+    assert.deepEqual(
+      casos.map(([chave, valor]) => formatar(chave, valor, idioma)),
+      esperados[idioma],
+    )
+  }
+})
+
+test('eventos partidos no meio chegam inteiros', async () => {
+  const bytes = new TextEncoder().encode(
+    'event: etapa\ndata: {"nome":"início","id":"x"}\n\nevent: erro\ndata: {"codigo":"falha"}\n\n',
+  )
+  const corpo = new ReadableStream<Uint8Array>({
+    start(controle) {
+      for (let i = 0; i < bytes.length; i += 7) controle.enqueue(bytes.slice(i, i + 7))
+      controle.close()
+    },
+  })
+  const eventos = []
+  for await (const evento of lerEventos(corpo)) eventos.push(evento)
+  assert.deepEqual(eventos, [
+    { tipo: 'etapa', dados: { nome: 'início', id: 'x' } },
+    { tipo: 'erro', dados: { codigo: 'falha' } },
+  ])
+})
