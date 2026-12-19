@@ -96,7 +96,7 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 ### Onda 6: Interface
 
 **Objetivo:** um recrutador entender o valor em 2 minutos.
-**Superfície:** `web/`, gravações em `dados/`.
+**Superfície:** `web/`, com as gravações em `web/gravacoes/`. Ampliada com a aprovação do Igor: `scripts/verify.sh`, para o gate rodar os testes da interface.
 
 - [ ] Um exemplo gravado roda sem cadastro e sem chamar o LLM.
 - [ ] A investigação ao vivo mostra etapas, revisão de hipóteses e relatório.
@@ -155,7 +155,7 @@ TipoEvento = Literal["etapa", "hipoteses", "evidencia", "relatorio", "custo", "e
 | `psycopg` | Acesso ao Supabase e controle de limites |
 | `fastapi`, `uvicorn` | API e servidor local |
 | `pandas`, `pyyaml` | Agregar os dados e ler a configuração |
-| `next`, `react`, `tailwindcss` | Interface |
+| `next`, `react` | Interface. O `tailwindcss`, aprovado no plano, não foi necessário |
 
 Sem biblioteca de gráfico, de tradução ou de SSE: o volume não justifica.
 

@@ -24,6 +24,7 @@ web() (
   corepack pnpm install --frozen-lockfile --silent
   corepack pnpm lint
   corepack pnpm typecheck
+  corepack pnpm test
   corepack pnpm build
 )
 
