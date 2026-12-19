@@ -49,6 +49,46 @@ Para quedas com uma causa só, a chamada única quase empata e custa menos. O ag
 
 **Leia com cuidado:** os dados são sintéticos, e 25 casos são poucos. O desempenho real está entre cerca de 87% e 100% (intervalo de 95%). Método, casos e limitações estão em [evals/README.md](evals/README.md).
 
+## Do zero à produção
+
+Defini o produto, tomei as decisões e dirigi agentes de código. Eles escreveram o código, com o Claude Code. Cada etapa só avançou depois do meu teste e do meu merge.
+
+| Etapa | O que aconteceu | Onde ver |
+|---|---|---|
+| **1. Problema** | Comparei opções, como analista de dados, dossiê de empresas e análise de feedback. Escolhi investigar métricas: une análise e pesquisa, e a resposta certa pode ser conferida | [Desenho, v1](docs/desenho-v1.md) |
+| **2. Desenho** | Fui entrevistado sobre os pontos fracos do primeiro fluxo e decidi cada um. Só então aprovei a especificação e o plano | [Desenho, v2](docs/desenho-v2.md), [especificação](docs/especificacao.md), [plano](docs/plano-ondas.md) |
+| **3. Prova de risco** | Antes de investir no agente, um grafo mínimo provou que dava para pausar e retomar na Vercel | [PR 1](https://github.com/igorazevedo3/metric-investigator/pull/1) |
+| **4. Contas** | Dados de exemplo e seis análises testadas, ainda sem LLM | [PR 2](https://github.com/igorazevedo3/metric-investigator/pull/2) |
+| **5. Agente** | Investigação completa no terminal, com verificador de números | [PR 3](https://github.com/igorazevedo3/metric-investigator/pull/3) |
+| **6. Evals** | Casos com resposta conhecida, escritos antes da primeira execução, e a comparação com uma chamada única | [PR 4](https://github.com/igorazevedo3/metric-investigator/pull/4) |
+| **7. API** | Streaming, limite por pessoa e teto diário para proteger a chave | [PR 5](https://github.com/igorazevedo3/metric-investigator/pull/5) |
+| **8. Interface** | Reprovei duas versões. A terceira nasceu de um protótipo aprovado antes do código | [PR 6](https://github.com/igorazevedo3/metric-investigator/pull/6) |
+| **9. Publicação** | Medição final com os 10 casos guardados, teste de clone limpo e este README | [PR 7](https://github.com/igorazevedo3/metric-investigator/pull/7) |
+
+Toda etapa de código seguiu o mesmo ciclo: critérios de aceite escritos antes, testes, verificação automática, uma PR e um roteiro de teste que eu executei.
+
+### As decisões que definiram o produto
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| A pessoa aprova as suspeitas antes do teste | A pessoa só acompanhar, como o agente de código recomendou | Controle sobre o que é investigado. Custo: salvar o estado durante a pausa |
+| Análises prontas, e o LLM só escolhe | O LLM escrever SQL | Seguro, rastreável e fácil de avaliar. Custo: só investiga o que elas cobrem |
+| Causa principal e contribuintes, com peso | Uma causa só | Quedas reais podem ter mais de uma. É onde a chamada única falha |
+| Publicar só com 80% de acerto e todo número rastreável | Publicar com qualquer nota | Os evals viram critério de lançamento. A meta foi definida antes do código |
+| Exemplos gravados, mais uma execução ao vivo por dia | Pedir a chave do visitante ou mostrar só gravações | Qualquer pessoa vê o valor sem configurar nada, e o gasto fica limitado |
+| SQLite no clone e Supabase na demo | Banco externo para todos | Quem clona só precisa da chave da OpenAI |
+
+### O que deu errado e mudou o caminho
+
+- **A aprovação era pulada.** No meu teste, a página aprovava as suspeitas sozinha. Os testes do agente não pegavam, porque sempre clicavam antes de as suspeitas ficarem prontas.
+- **A interface passava nos testes e era ruim de usar.** A primeira versão pulava na tela, e a segunda não contava uma história. Passei a exigir um protótipo antes do código.
+- **A comparação dos evals estava injusta.** Questionei uma saída estranha, e a chamada única podia responder com um segmento em branco. Depois da correção, ela foi medida de novo.
+- **A segunda causa era descartada.** Os evals mostraram que o corte era o mesmo da causa principal, mesmo depois do desconto da sobreposição.
+- **Um modelo 13 vezes mais caro não acertou mais.** Ficou o mais barato.
+- **O banco e o primeiro deploy falharam cedo.** Uma das conexões do Supabase ignorava o schema do projeto, e o disco da Vercel é somente leitura. A prova de risco existia para isso.
+
+O [registro de decisões](docs/decisoes.md) tem a lista completa, com quem decidiu e o motivo.
+
 ## Rodar na sua máquina
 
 Você precisa de [uv](https://docs.astral.sh/uv/getting-started/installation/), [Node.js 24](https://nodejs.org) e uma [chave da OpenAI](https://platform.openai.com/api-keys) com crédito. Uma investigação custa cerca de US$ 0,003.
@@ -126,20 +166,6 @@ Depois, reinicie a API, escolha a sua loja na página e cite a sua métrica na p
 
 **Privacidade:** o CSV fica na sua máquina, mas os totais por segmento e os eventos vão para a OpenAI. Não inclua dados pessoais.
 
-## Como foi construído
-
-O produto e as decisões são do Igor Azevedo, que dirigiu agentes de código. O código foi escrito pelos agentes, com o Claude Code.
-
-1. **Antes do código:** entrevista, desenho do fluxo e [especificação](especificacao.md) com critérios de aceite.
-2. **Sete ondas**, cada uma com escopo fechado, testes, uma PR e um roteiro de teste manual ([plano](plano-ondas.md)). Nenhum merge foi feito por agente.
-3. **Registro de quem decidiu o quê**, com o motivo ([decisões](docs/decisoes.md)).
-
-O que a revisão humana mudou:
-
-- **A aprovação pulada.** No teste manual, o Igor viu que a página aprovava as suspeitas sozinha. Os testes do agente não pegavam, porque sempre clicavam antes de as suspeitas ficarem prontas.
-- **A interface refeita duas vezes.** As duas primeiras versões passavam nos testes e foram reprovadas no uso. A terceira nasceu de um protótipo aprovado antes do código.
-- **Uma comparação injusta.** Uma dúvida sobre a saída dos evals revelou que a chamada única podia responder com um segmento em branco.
-
 ## Tecnologias
 
 | Parte | Com o quê |
@@ -155,7 +181,7 @@ O que a revisão humana mudou:
 api/       agente, análises, limites e cenários de exemplo
 web/       a página, em português e inglês
 evals/     casos, notas e resultados
-docs/      registro de decisões
+docs/      desenho, especificação, plano e decisões
 scripts/   verify.sh: lint, tipos, testes e build, sem chamar o LLM
 ```
 

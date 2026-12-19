@@ -1,6 +1,6 @@
 # Registro de decisões
 
-Uma linha por decisão, rejeição ou correção. As decisões de desenho estão em `desenho-fluxo-v2.md`.
+Uma linha por decisão, rejeição ou correção. As decisões de desenho estão em [desenho-v2.md](desenho-v2.md).
 
 | Data | Onda | Quem | Decisão | Motivo |
 |---|---|---|---|---|
@@ -55,3 +55,4 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 7 | Igor | Investigação ao vivo ligada na demo pública, com os limites de 1 por pessoa e 30 no total a cada 24 horas | O avaliador usa o agente de verdade, por cerca de US$ 0,10 por dia no pior caso |
 | 2026-12-19 | 7 | Igor | Aprovou ampliar a superfície da onda | A nota final precisa aparecer igual na demo, no README e nos evals |
 | 2026-12-19 | 7 | Claude | Regra dos casos reservados, escrita antes de rodar: uma única rodada com 3 repetições, agente e chamada única, `gpt-6-luna`, prompt `2026-12-19.4`. O resultado é publicado como sair | Sem regra prévia, seria possível repetir até o número agradar |
+| 2026-12-19 | Pós-entrega | Igor | Pediu uma revisão do repositório e o processo completo no README | Quem avalia precisa entender os caminhos seguidos e as decisões, e não só o resultado. Os documentos do processo foram para `docs/` |

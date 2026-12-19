@@ -51,6 +51,46 @@ For drops with a single cause, the single call nearly ties and costs less. The a
 
 **Read with care:** the data is synthetic, and 25 cases are few. Real performance is somewhere between about 87% and 100% (95% interval). The method, cases and limitations are in [evals/README.md](evals/README.md), in Portuguese.
 
+## From zero to production
+
+I defined the product, made the decisions and directed coding agents. They wrote the code, using Claude Code. Each stage moved forward only after my own test and my merge.
+
+| Stage | What happened | Where to look |
+|---|---|---|
+| **1. Problem** | I compared options such as a data analyst, company profiles and feedback analysis. I chose to investigate metrics: it combines analysis and research, and the right answer can be checked | [Design, v1](docs/desenho-v1.md) |
+| **2. Design** | I was interviewed about the weak points of the first flow and settled each one. Only then did I approve the specification and the plan | [Design, v2](docs/desenho-v2.md), [specification](docs/especificacao.md), [plan](docs/plano-ondas.md) |
+| **3. Risk check** | Before investing in the agent, a minimal graph proved that it could pause and resume on Vercel | [PR 1](https://github.com/igorazevedo3/metric-investigator/pull/1) |
+| **4. Math** | Sample data and six tested analyses, still without an LLM | [PR 2](https://github.com/igorazevedo3/metric-investigator/pull/2) |
+| **5. Agent** | A full investigation in the terminal, with a number checker | [PR 3](https://github.com/igorazevedo3/metric-investigator/pull/3) |
+| **6. Evals** | Cases with a known answer, written before the first run, and the comparison with a single call | [PR 4](https://github.com/igorazevedo3/metric-investigator/pull/4) |
+| **7. API** | Streaming, a limit per person and a daily cap to protect the key | [PR 5](https://github.com/igorazevedo3/metric-investigator/pull/5) |
+| **8. Interface** | I rejected two versions. The third came from a prototype approved before the code | [PR 6](https://github.com/igorazevedo3/metric-investigator/pull/6) |
+| **9. Release** | Final measurement on the 10 held-back cases, a clean-clone test and this README | [PR 7](https://github.com/igorazevedo3/metric-investigator/pull/7) |
+
+Every coding stage followed the same cycle: acceptance criteria written first, tests, an automated check, one pull request and a test script that I ran myself.
+
+### The decisions that shaped the product
+
+| I chose | Instead of | Why |
+|---|---|---|
+| A person approves the suspicions before testing | The person only watching, as the coding agent recommended | Control over what gets investigated. Cost: saving the state during the pause |
+| Ready-made analyses that the LLM only picks | The LLM writing SQL | Safe, traceable and easy to evaluate. Cost: it only investigates what they cover |
+| A main cause plus contributors, with weights | A single cause | Real drops can have more than one. This is where the single call fails |
+| Releasing only at 80% accuracy with every number traceable | Releasing with any score | Evals become the release bar. It was set before the code |
+| Recorded examples, plus one live run a day | Asking visitors for their own key, or showing only recordings | Anyone can see the value without setup, and spending stays capped |
+| SQLite in a clone and Supabase in the demo | An external database for everyone | A clone needs only the OpenAI key |
+
+### What went wrong and changed the path
+
+- **The approval was being skipped.** In my test, the page approved the suspicions by itself. The agent's tests missed it because they always clicked before the suspicions were ready.
+- **The interface passed the tests and was bad to use.** The first version jumped around the screen, and the second told no story. I started requiring a prototype before the code.
+- **The eval comparison was unfair.** I questioned an odd output, and it turned out the single call could answer with a blank segment. Once fixed, it was measured again.
+- **The second cause was being dropped.** The evals showed that its cutoff was the same as the main cause's, even after removing the overlap.
+- **A model 13 times more expensive was not more accurate.** The cheaper one stayed.
+- **The database and the first deploy failed early.** One of the Supabase connections ignored the project's schema, and Vercel's disk is read-only. That is what the risk check was for.
+
+The [decision log](docs/decisoes.md) has the full list, with who decided and why. It is in Portuguese.
+
 ## Run it on your machine
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/), [Node.js 24](https://nodejs.org) and an [OpenAI key](https://platform.openai.com/api-keys) with credit. One investigation costs about US$0.003.
@@ -128,20 +168,6 @@ Then restart the API, pick your store on the page and name your metric in the qu
 
 **Privacy:** the CSV stays on your machine, but totals per segment and the events are sent to OpenAI. Do not include personal data.
 
-## How it was built
-
-The product and the decisions are Igor Azevedo's, who directed coding agents. The agents wrote the code, using Claude Code.
-
-1. **Before any code:** an interview, a flow design and a [specification](especificacao.md) with acceptance criteria.
-2. **Seven waves**, each with a fixed scope, tests, one pull request and a manual test script ([plan](plano-ondas.md)). No agent merged anything.
-3. **A record of who decided what**, and why ([decisions](docs/decisoes.md)).
-
-What human review changed:
-
-- **The skipped approval.** In a manual test, Igor noticed that the page approved the suspicions by itself. The agent's tests missed it because they always clicked before the suspicions were ready.
-- **The interface, rebuilt twice.** The first two versions passed the tests and were rejected in use. The third came from a prototype approved before the code.
-- **An unfair comparison.** A question about the eval output revealed that the single call could answer with a blank segment.
-
 ## Stack
 
 | Part | Built with |
@@ -157,7 +183,7 @@ What human review changed:
 api/       agent, analyses, limits and sample scenarios
 web/       the page, in Portuguese and English
 evals/     cases, scores and results
-docs/      decision log
+docs/      design, specification, plan and decisions
 scripts/   verify.sh: lint, types, tests and build, without calling the LLM
 ```
 

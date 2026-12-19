@@ -1,6 +1,6 @@
 # Especificação: Investigador de métricas (v1)
 
-Base aprovada: `desenho-fluxo-v2.md`. Status: **aprovada pelo Igor em 2026-12-19**.
+Base aprovada: [desenho-v2.md](desenho-v2.md). Status: **aprovada pelo Igor em 2026-12-19**.
 
 Itens com **[P]** são propostas do Claude, com valores a calibrar. Os demais vêm de decisões já tomadas.
 
@@ -252,6 +252,6 @@ Se o prazo apertar, cortar nesta ordem: gráfico, amostra em inglês, edição d
 
 ## 14. Decisões que estavam em aberto
 
-- **Modelo da OpenAI:** `gpt-6-luna`, escolhido na onda 4 ([evals](evals/README.md)).
+- **Modelo da OpenAI:** `gpt-6-luna`, escolhido na onda 4 ([evals](../evals/README.md)).
 - **Nome do repositório:** `metric-investigator`, confirmado pelo Igor.
 - **Visibilidade do repositório:** público depois do merge da onda 7, com licença MIT, por decisão do Igor.

@@ -1,6 +1,6 @@
 # Investigador de métricas: desenho do fluxo (v1)
 
-Rascunho para ajustar. Para visualizar, cole cada bloco (sem as linhas com crases) em https://mermaid.live.
+Primeiro rascunho, com os pontos fracos que foram levados para a decisão do Igor. As respostas estão na [versão 2](desenho-v2.md).
 
 ## 1. Fluxo do agente
 
@@ -54,38 +54,19 @@ flowchart LR
     traces -->|Falhas reais viram casos| casos
 ```
 
-## 3. Pontos para decidir
-
-Preencha a decisão e o porquê. Isso vira o primeiro registro de decisões do repositório.
+## 3. Pontos que faltava decidir
 
 ### 3.1 Quando a execução única é gasta
 - Na v1: só na aprovação das hipóteses. Gerar hipóteses já custa, e só o teto diário protege essa parte.
-- Decisão:
-- Por quê:
 
 ### 3.2 Segunda rodada de hipóteses
 - Na v1: roda sem nova aprovação, então o agente testa algo que a pessoa não viu.
-- Decisão:
-- Por quê:
 
 ### 3.3 Reprovação do verificador
 - Na v1: volta para testar as mesmas hipóteses, o que tende a dar o mesmo resultado. É o ponto mais fraco.
-- Decisão:
-- Por quê:
 
 ### 3.4 Mais de uma causa
 - Na v1: supõe uma causa principal. Na prática, uma queda pode ter duas.
-- Decisão:
-- Por quê:
 
 ### 3.5 Pergunta livre
 - Na v1: a pessoa pode ajustar o texto, o que abre espaço para perguntas fora do escopo e manipulação do agente.
-- Decisão:
-- Por quê:
-
-## 4. Pendências
-
-- Provedor de LLM com chave e saldo:
-- LangSmith acessível hoje (sim/não):
-- Vercel acessível hoje (sim/não):
-- GitHub acessível hoje (sim/não):

@@ -1,8 +1,8 @@
 # Plano de ondas: metric-investigator
 
-Especificação: `especificacao.md` (aprovada em 2026-12-19). Desenho: `desenho-fluxo-v2.md`.
+[Especificação](especificacao.md), aprovada em 2026-12-19. [Desenho](desenho-v2.md).
 
-**Status:** ondas 1 a 6 publicadas em 2026-12-19. A onda 7 está na última PR.
+**Status:** as 7 ondas foram concluídas em 2026-12-19.
 
 ## 1. Como cada onda funciona
 
@@ -95,7 +95,7 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 
 ### Onda 6: Interface
 
-**Objetivo:** um recrutador entender o valor em 2 minutos.
+**Objetivo:** quem avalia o case entender o valor em 2 minutos.
 **Superfície:** `web/`, com as gravações em `web/gravacoes/`. Ampliada com a aprovação do Igor: `scripts/verify.sh`, para o gate rodar os testes da interface.
 
 - [x] Um exemplo gravado roda sem cadastro e sem chamar o LLM.
@@ -158,12 +158,3 @@ TipoEvento = Literal["etapa", "hipoteses", "evidencia", "relatorio", "custo", "e
 | `next`, `react` | Interface. O `tailwindcss`, aprovado no plano, não foi necessário |
 
 Sem biblioteca de gráfico, de tradução ou de SSE: o volume não justifica.
-
-## 6. Antes de começar
-
-- [x] OpenAI: a chave autentica. Saldo ainda não confirmado.
-- [x] LangSmith: a chave autentica, e o agente `investigador-metricas` existe.
-- [x] Supabase: conecta, com permissão para criar schema.
-- [x] GitHub: CLI autenticada.
-- [x] Vercel: login pela CLI, feito pelo Igor.
-- [x] Autorização para criar o repositório, dar push nas branches e abrir PRs.

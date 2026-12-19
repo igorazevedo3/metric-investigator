@@ -2,7 +2,7 @@
 
 Um agente que investiga por que uma métrica de e-commerce mudou. Ele propõe hipóteses, a pessoa aprova ou ajusta, ele testa nos dados e entrega a causa com evidências, ou diz que não dá para concluir.
 
-Versão anterior: `desenho-fluxo.md`. Para visualizar, cole cada bloco (sem as linhas com crases) em https://mermaid.live.
+Versão anterior: [desenho-v1.md](desenho-v1.md). O que mudou durante a construção está em [decisoes.md](decisoes.md).
 
 ## 1. Fluxo do agente
 
@@ -79,7 +79,7 @@ flowchart LR
 
 | Tema | Decisão | Por quê | Custo aceito |
 |---|---|---|---|
-| Público | Líder técnico avaliando para vaga de AI Engineer | Define quem vence em caso de conflito | Mais rigor de engenharia |
+| Público | Líder técnico avaliando um case de AI Engineering | Define quem vence em caso de conflito | Mais rigor de engenharia |
 | Escopo da 1ª versão | Um fluxo completo e enxuto | Mostra o ciclo inteiro da profissão | Sem login, upload na demo, banco externo, chat livre ou integrações |
 | Demo | Exemplos gravados por padrão e uma execução ao vivo por pessoa | Qualquer um vê valor sem gastar a chave | Sem login, o limite pode ser burlado |
 | Aprovação humana | A pessoa revisa as hipóteses antes do teste | Dá controle sobre o que será investigado | O estado precisa ser salvo durante a pausa |
@@ -99,7 +99,7 @@ flowchart LR
 
 Na Vercel, o código roda em funções temporárias: o que uma grava em disco não é durável nem compartilhado com as outras. A investigação pausada poderia sumir, e o limite por pessoa não funcionaria. No clone, o processo roda em uma máquina só, então um arquivo SQLite resolve.
 
-## 5. Propostas do Claude, a confirmar
+## 5. Propostas do Claude
 
 - Até 3 tentativas de reformular a pergunta. Interpretar a pergunta já usa o LLM, antes de gastar a execução única.
 - Evals completos em português e uma amostra menor em inglês.
@@ -110,11 +110,3 @@ Na Vercel, o código roda em funções temporárias: o que uma grava em disco n�
 1. LangGraph rodando na Vercel com streaming.
 2. Pausa e retomada com o estado salvo no Supabase.
 3. Dados de exemplo difíceis o bastante: pistas falsas, duas causas e casos inconclusivos.
-
-## 7. Acessos
-
-- [x] GitHub: CLI autenticada nesta máquina
-- [ ] Vercel: CLI não encontrada nesta máquina
-- [ ] Supabase: CLI não encontrada nesta máquina; criar o projeto
-- [ ] OpenAI: chave com saldo
-- [ ] LangSmith: chave
