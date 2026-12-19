@@ -56,3 +56,4 @@ Uma linha por decisão, rejeição ou correção. As decisões de desenho estão
 | 2026-12-19 | 7 | Igor | Aprovou ampliar a superfície da onda | A nota final precisa aparecer igual na demo, no README e nos evals |
 | 2026-12-19 | 7 | Claude | Regra dos casos reservados, escrita antes de rodar: uma única rodada com 3 repetições, agente e chamada única, `gpt-6-luna`, prompt `2026-12-19.4`. O resultado é publicado como sair | Sem regra prévia, seria possível repetir até o número agradar |
 | 2026-12-19 | Pós-entrega | Igor | Pediu uma revisão do repositório e o processo completo no README | Quem avalia precisa entender os caminhos seguidos e as decisões, e não só o resultado. Os documentos do processo foram para `docs/` |
+| 2026-12-19 | Pós-entrega | Igor | Pediu um agendamento para o Supabase gratuito não pausar a demo | Quatro vezes por dia, a Vercel chama a limpeza do que passou de 24 horas. Antes, ela só rodava quando alguém iniciava uma investigação |
