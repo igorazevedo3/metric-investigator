@@ -93,14 +93,14 @@ Usando pesos médios dos dois períodos, a soma dos efeitos é igual à mudança
 - **Hipótese sustentada:** explica pelo menos 25% da mudança, na mesma direção, e começa em data compatível.
 - **Causa encontrada:** as causas sustentadas explicam juntas pelo menos 60%. Abaixo disso, inconclusivo.
 - **Causa principal:** a de maior peso. As demais, até duas, são contribuintes.
-- **Queda concentrada:** a mudança fora do segmento precisa ser bem menor que dentro dele. Sem isso, um segmento com muito tráfego "explicaria" qualquer queda geral. Limite definido na onda 3.
+- **Queda concentrada:** a mudança fora do segmento precisa ser bem menor que dentro dele. Sem isso, um segmento com muito tráfego "explicaria" qualquer queda geral. Limite inicial: a mudança fora é no máximo metade da de dentro.
 - **Evento sozinho nunca sustenta hipótese.** Precisa coincidir com o segmento e a data.
 
 Os limites ficam em configuração e são calibrados só com os casos de desenvolvimento (seção 8).
 
 ### 4.3 Hipótese
 
-Campos: descrição, dimensão e segmento, etapa do funil e origem (`agente`, `pessoa`, `segunda_rodada`). A pessoa pode incluir texto de até 200 caracteres. Se a hipótese não puder ser testada com as ferramentas, o agente diz isso em vez de improvisar. Máximo de 5 por rodada.
+Campos: descrição, dimensão e segmento, etapa do funil e origem (`agente`, `pessoa`, `segunda_rodada` ou `descoberta`). A pessoa pode incluir texto de até 200 caracteres. Se a hipótese não puder ser testada com as ferramentas, o agente diz isso em vez de improvisar. Máximo de 5 por rodada.
 
 ### 4.4 Rastreabilidade dos números
 
@@ -119,7 +119,7 @@ Os casos 1 e 2 voltam para `redigir`. Os casos 3 e 4 vão para `analise_direcion
 
 ### 4.6 Limites por investigação [P]
 
-Até 20 chamadas ao LLM, 8 ferramentas por hipótese e 240 segundos por trecho. O limite da Vercel no plano gratuito é 300 segundos, e a pausa divide a investigação em dois trechos. Ao atingir o limite, encerra com resultado parcial.
+Até 30 chamadas ao LLM, 8 ferramentas por hipótese e 240 segundos por trecho. O limite da Vercel no plano gratuito é 300 segundos, e a pausa divide a investigação em dois trechos. Ao atingir o limite, encerra com resultado parcial.
 
 ## 5. API
 

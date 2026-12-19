@@ -35,7 +35,7 @@ class Hipotese(Contrato):
     dimensao: str | None
     segmento: str | None
     etapa_funil: str | None
-    origem: Literal["agente", "pessoa", "segunda_rodada"]
+    origem: Literal["agente", "pessoa", "segunda_rodada", "descoberta"]
 
 
 class Causa(Contrato):

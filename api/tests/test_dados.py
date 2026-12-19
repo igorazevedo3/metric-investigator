@@ -117,3 +117,18 @@ def test_carregar_converte_datas(pasta: Path) -> None:
     base = carregar(pasta)
     assert base.primeiro_dia == date(2026, 10, 1)
     assert base.ultimo_dia == date(2026, 12, 9)
+
+
+@pytest.mark.parametrize("conteudo", [b"PK\x03\x04\x00\x96Index/Document.iwa", b"\xff\xfe\x00\x96"])
+def test_planilha_salva_com_extensao_csv_explica_como_exportar(
+    pasta: Path, conteudo: bytes
+) -> None:
+    (pasta / "dados.csv").write_bytes(conteudo)
+    (problema,) = validar(pasta)
+    assert "dados.csv" in problema and "Exporte" in problema
+
+
+def test_csv_com_ponto_e_virgula_sugere_o_separador(pasta: Path) -> None:
+    caminho = pasta / "dados.csv"
+    caminho.write_text(caminho.read_text().replace(",", ";"))
+    assert any("vírgula" in p for p in validar(pasta))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import timedelta
 
 import pandas as pd
@@ -20,9 +21,23 @@ class ErroDeAnalise(ValueError):
 
 
 class Analises:
-    def __init__(self, base: Base) -> None:
+    """`prefixo` evita IDs repetidos quando hipóteses são testadas em paralelo."""
+
+    def __init__(self, base: Base, prefixo: str = "E") -> None:
         self.base = base
+        self.prefixo = prefixo
         self.evidencias: list[Evidencia] = []
+        self._excluidos: tuple[Segmento, ...] = ()
+
+    def sem(self, segmentos: Sequence[Segmento]) -> Analises:
+        """As mesmas análises sem esses segmentos, registrando na mesma lista."""
+        mascara = pd.Series(False, index=self.base.tabela.index)
+        for segmento in segmentos:
+            mascara |= self._mascara(segmento)
+        outra = Analises(replace(self.base, tabela=self.base.tabela[~mascara]), self.prefixo)
+        outra.evidencias = self.evidencias
+        outra._excluidos = (*self._excluidos, *segmentos)
+        return outra
 
     # ---------------------------------------------------------------- ferramentas
 
@@ -255,8 +270,10 @@ class Analises:
         }
         if filtros:
             textos["filtros"] = [str(f) for f in filtros]
+        if self._excluidos:
+            textos["excluindo"] = [str(s) for s in self._excluidos]
         evidencia = Evidencia(
-            id=f"E{len(self.evidencias) + 1}",
+            id=f"{self.prefixo}{len(self.evidencias) + 1}",
             ferramenta=ferramenta,
             parametros=textos,
             valores=valores,
