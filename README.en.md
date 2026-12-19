@@ -29,6 +29,60 @@ flowchart LR
     second -.-> test
 ```
 
+<details>
+<summary><strong>See the full LangGraph graph</strong></summary>
+
+There are 11 nodes, with the names used in the [code](api/investigador/agente/grafo.py). Blue calls the LLM, white is code only, and orange is the person.
+
+```mermaid
+flowchart TD
+    inicio([Question]) --> interpretar
+    interpretar["<b>interpretar</b><br/>metric and periods"]
+    medir_variacao["<b>medir_variacao</b><br/>is the change real?"]
+    propor_hipoteses["<b>propor_hipoteses</b><br/>3 to 5 suspicions"]
+    aguardar_aprovacao[/"<b>aguardar_aprovacao</b><br/>interrupt: saves the state and stops"/]
+    testar_hipotese[["<b>testar_hipotese</b><br/>LLM chooses, code computes"]]
+    avaliar["<b>avaliar</b><br/>weights and causes"]
+    novas_hipoteses["<b>novas_hipoteses</b><br/>up to 3, with no new pause"]
+    redigir["<b>redigir</b><br/>text without numbers"]
+    verificar["<b>verificar</b><br/>source of each number"]
+    analise_direcionada["<b>analise_direcionada</b><br/>one more suspicion"]
+    encerrar["<b>encerrar</b><br/>fills in the numbers"]
+
+    interpretar --> medir_variacao
+    medir_variacao --> propor_hipoteses
+    propor_hipoteses --> aguardar_aprovacao
+    aguardar_aprovacao ==>|one run per suspicion, in parallel| testar_hipotese
+    testar_hipotese --> avaliar
+    avaliar -->|a cause was found| redigir
+    avaliar -->|nothing holds up, 1st time| novas_hipoteses
+    novas_hipoteses ==> testar_hipotese
+    redigir --> verificar
+    verificar -->|text rejected, 1st time| redigir
+    verificar -->|weak evidence, 1st time| analise_direcionada
+    analise_direcionada ==> testar_hipotese
+    verificar -->|approved, or rejected twice| encerrar
+
+    interpretar -.->|out of scope| encerrar
+    medir_variacao -.->|no real change| encerrar
+    aguardar_aprovacao -.->|cancelled| encerrar
+    avaliar -.->|nothing holds up again| encerrar
+    encerrar --> fim([Report])
+
+    classDef llm fill:#dfe6ff,stroke:#2b4acb,color:#16233a
+    classDef codigo fill:#ffffff,stroke:#16233a,color:#16233a
+    classDef pessoa fill:#ffe3c2,stroke:#e07a12,color:#16233a
+    classDef ponta fill:#16233a,stroke:#16233a,color:#ffffff
+    class interpretar,propor_hipoteses,testar_hipotese,novas_hipoteses,redigir,analise_direcionada llm
+    class medir_variacao,avaliar,verificar,encerrar codigo
+    class aguardar_aprovacao pessoa
+    class inicio,fim ponta
+```
+
+Any node can also go straight to `encerrar` (finish) when the LLM fails or the call limit runs out. The person then gets a partial result instead of an error. A test compares this diagram with the routes in the code.
+
+</details>
+
 - **Traceable numbers.** The LLM never types a number. It writes codes such as `{{E1.variacao_pct}}`, and code fills in the value. On the page, each investigated number opens the math behind it.
 - **A real pause.** LangGraph saves the state and the function ends while you decide. The run resumes in a separate request.
 - **No double counting.** If two causes hit the same customers, that part of the drop is counted only once.
@@ -50,6 +104,48 @@ I compared it with a single call to the same LLM, which gets the math already do
 For drops with a single cause, the single call nearly ties and costs less. The agent pays off when there is more than one cause, or when nothing really changed.
 
 **Read with care:** the data is synthetic, and 25 cases are few. Real performance is somewhere between about 87% and 100% (95% interval). The method, cases and limitations are in [evals/README.md](evals/README.md), in Portuguese.
+
+## From zero to production
+
+I defined the product, made the decisions and directed coding agents. They wrote the code, using Claude Code. Each delivery moved forward only after my own test and my merge.
+
+![Process map in nine stages: problem, design, risk check, math, agent, evals, API, interface and release. It shows my seven merges, four abandoned paths and what I decided at each stage. The table below has the details.](docs/imagens/processo.en.png)
+
+| Stage | What happened | Where to look |
+|---|---|---|
+| **1. Problem** | I compared options such as a data analyst, company profiles and feedback analysis. I chose to investigate metrics: it combines analysis and research, and the right answer can be checked | [Design, v1](docs/desenho-v1.md) |
+| **2. Design** | I was interviewed about the weak points of the first flow and settled each one. Only then did I approve the specification and the plan | [Design, v2](docs/desenho-v2.md), [specification](docs/especificacao.md), [plan](docs/plano-ondas.md) |
+| **3. Risk check** | Before investing in the agent, a minimal graph proved that it could pause and resume on Vercel | [PR 1](https://github.com/igorazevedo3/metric-investigator/pull/1) |
+| **4. Math** | Sample data and six tested analyses, still without an LLM | [PR 2](https://github.com/igorazevedo3/metric-investigator/pull/2) |
+| **5. Agent** | A full investigation in the terminal, with a number checker | [PR 3](https://github.com/igorazevedo3/metric-investigator/pull/3) |
+| **6. Evals** | Cases with a known answer, written before the first run, and the comparison with a single call | [PR 4](https://github.com/igorazevedo3/metric-investigator/pull/4) |
+| **7. API** | Streaming, a limit per person and a daily cap to protect the key | [PR 5](https://github.com/igorazevedo3/metric-investigator/pull/5) |
+| **8. Interface** | I rejected two versions. The third came from a prototype approved before the code | [PR 6](https://github.com/igorazevedo3/metric-investigator/pull/6) |
+| **9. Release** | Final measurement on the 10 held-back cases, a clean-clone test and this README | [PR 7](https://github.com/igorazevedo3/metric-investigator/pull/7) |
+
+Every coding stage followed the same cycle: acceptance criteria written first, tests, an automated check, one pull request and a test script that I ran myself.
+
+### The decisions that shaped the product
+
+| I chose | Instead of | Why |
+|---|---|---|
+| A person approves the suspicions before testing | The person only watching, as the coding agent recommended | Control over what gets investigated. Cost: saving the state during the pause |
+| Ready-made analyses that the LLM only picks | The LLM writing SQL | Safe, traceable and easy to evaluate. Cost: it only investigates what they cover |
+| A main cause plus contributors, with weights | A single cause | Real drops can have more than one. This is where the single call fails |
+| Releasing only at 80% accuracy with every number traceable | Releasing with any score | Evals become the release bar. It was set before the code |
+| Recorded examples, plus one live run a day | Asking visitors for their own key, or showing only recordings | Anyone can see the value without setup, and spending stays capped |
+| SQLite in a clone and Supabase in the demo | An external database for everyone | A clone needs only the OpenAI key |
+
+### What went wrong and changed the path
+
+- **The approval was being skipped.** In my test, the page approved the suspicions by itself. The agent's tests missed it because they always clicked before the suspicions were ready.
+- **The interface passed the tests and was bad to use.** The first version jumped around the screen, and the second told no story. I started requiring a prototype before the code.
+- **The eval comparison was unfair.** I questioned an odd output, and it turned out the single call could answer with a blank segment. Once fixed, it was measured again.
+- **The second cause was being dropped.** The evals showed that its cutoff was the same as the main cause's, even after removing the overlap.
+- **A model 13 times more expensive was not more accurate.** The cheaper one stayed.
+- **The database and the first deploy failed early.** One of the Supabase connections ignored the project's schema, and Vercel's disk is read-only. That is what the risk check was for.
+
+The [decision log](docs/decisoes.md) has the full list, with who decided and why. It is in Portuguese.
 
 ## Run it on your machine
 
@@ -128,20 +224,6 @@ Then restart the API, pick your store on the page and name your metric in the qu
 
 **Privacy:** the CSV stays on your machine, but totals per segment and the events are sent to OpenAI. Do not include personal data.
 
-## How it was built
-
-The product and the decisions are Igor Azevedo's, who directed coding agents. The agents wrote the code, using Claude Code.
-
-1. **Before any code:** an interview, a flow design and a [specification](especificacao.md) with acceptance criteria.
-2. **Seven waves**, each with a fixed scope, tests, one pull request and a manual test script ([plan](plano-ondas.md)). No agent merged anything.
-3. **A record of who decided what**, and why ([decisions](docs/decisoes.md)).
-
-What human review changed:
-
-- **The skipped approval.** In a manual test, Igor noticed that the page approved the suspicions by itself. The agent's tests missed it because they always clicked before the suspicions were ready.
-- **The interface, rebuilt twice.** The first two versions passed the tests and were rejected in use. The third came from a prototype approved before the code.
-- **An unfair comparison.** A question about the eval output revealed that the single call could answer with a blank segment.
-
 ## Stack
 
 | Part | Built with |
@@ -157,7 +239,7 @@ What human review changed:
 api/       agent, analyses, limits and sample scenarios
 web/       the page, in Portuguese and English
 evals/     cases, scores and results
-docs/      decision log
+docs/      design, specification, plan and decisions
 scripts/   verify.sh: lint, types, tests and build, without calling the LLM
 ```
 

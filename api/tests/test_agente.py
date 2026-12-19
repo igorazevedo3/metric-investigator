@@ -1,4 +1,6 @@
 import os
+import re
+from itertools import product
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -311,3 +313,47 @@ async def test_retomada_invalida_nao_derruba_o_grafo() -> None:
     await grafo.ainvoke(entrada, ALVO)
     fim = await grafo.ainvoke(Command(resume={"acao": "explodir"}), ALVO)
     assert fim["relatorio"].desfecho == "erro"
+
+
+def _rotas_do_codigo() -> set[tuple[str, str]]:
+    """Para onde cada nó pode ir, perguntando às próprias funções de rota em todos os estados."""
+    dados = carregar(CENARIOS / "checkout-mobile")
+    grafo = montar_grafo(dados, ModeloFalso(), Regras(), InMemorySaver()).builder
+    rotas = set(grafo.edges)
+    hipotese: Any = type("H", (), {"id": "H1"})()
+    opcoes = product(
+        (None, "erro"), ([], ["causa"]), (1, 2), (0, 1), (None, "evidencia_fraca", "texto")
+    )
+    for desfecho, causas, rodada, correcoes, reprovacao in opcoes:
+        estado = {
+            "desfecho": desfecho,
+            "causas": causas,
+            "rodada": rodada,
+            "correcoes": correcoes,
+            "reprovacao": reprovacao,
+            "hipoteses": [hipotese],
+            "em_teste": ["H1"],
+            "evidencias": [],
+            **dict.fromkeys(("metrica", "base", "atual")),
+        }
+        for no, ramos in grafo.branches.items():
+            for ramo in ramos.values():
+                destino = ramo.path.invoke(estado)
+                lista = destino if isinstance(destino, list) else [destino]
+                rotas |= {(no, getattr(d, "node", d)) for d in lista}
+    return rotas
+
+
+@pytest.mark.parametrize("arquivo", ["README.md", "README.en.md"])
+def test_o_diagrama_do_readme_segue_as_rotas_do_grafo(arquivo: str) -> None:
+    texto = (Path(__file__).parents[2] / arquivo).read_text("utf-8")
+    diagrama = texto[texto.index("flowchart TD") :].split("```")[0]
+    seta = r"^ *(\w+)(?:\(.*?\))? (?:-->|==>|-\.->)(?:\|.*?\|)? (\w+)"
+    pontas = {"inicio": "__start__", "fim": "__end__"}
+    desenhadas = {
+        (pontas.get(a, a), pontas.get(b, b)) for a, b in re.findall(seta, diagrama, re.MULTILINE)
+    }
+    rotas = _rotas_do_codigo()
+    assert desenhadas <= rotas
+    # O texto abaixo do diagrama explica as saídas antecipadas que não foram desenhadas.
+    assert {destino for _, destino in rotas - desenhadas} <= {"encerrar"}
