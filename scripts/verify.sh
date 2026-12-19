@@ -12,8 +12,8 @@ api() (
   set -e
   cd api
   uv sync --locked --quiet
-  uv run ruff check .
-  uv run ruff format --check .
+  uv run ruff check --config pyproject.toml . ../evals
+  uv run ruff format --config pyproject.toml --check . ../evals
   uv run mypy
   uv run pytest -q
 )
