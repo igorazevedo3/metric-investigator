@@ -51,7 +51,9 @@ Para quedas com uma causa só, a chamada única quase empata e custa menos. O ag
 
 ## Do zero à produção
 
-Defini o produto, tomei as decisões e dirigi agentes de código. Eles escreveram o código, com o Claude Code. Cada etapa só avançou depois do meu teste e do meu merge.
+Defini o produto, tomei as decisões e dirigi agentes de código. Eles escreveram o código, com o Claude Code. Cada entrega só avançou depois do meu teste e do meu merge.
+
+![Mapa do processo em nove etapas: problema, desenho, prova de risco, contas, agente, evals, API, interface e publicação. Há sete merges meus, quatro caminhos abandonados e o que decidi em cada etapa. A tabela abaixo traz os detalhes.](docs/imagens/processo.pt.png)
 
 | Etapa | O que aconteceu | Onde ver |
 |---|---|---|

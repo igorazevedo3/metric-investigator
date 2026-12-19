@@ -53,7 +53,9 @@ For drops with a single cause, the single call nearly ties and costs less. The a
 
 ## From zero to production
 
-I defined the product, made the decisions and directed coding agents. They wrote the code, using Claude Code. Each stage moved forward only after my own test and my merge.
+I defined the product, made the decisions and directed coding agents. They wrote the code, using Claude Code. Each delivery moved forward only after my own test and my merge.
+
+![Process map in nine stages: problem, design, risk check, math, agent, evals, API, interface and release. It shows my seven merges, four abandoned paths and what I decided at each stage. The table below has the details.](docs/imagens/processo.en.png)
 
 | Stage | What happened | Where to look |
 |---|---|---|
