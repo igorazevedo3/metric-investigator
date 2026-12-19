@@ -169,7 +169,7 @@ def criar_rotas(
             logger.exception("falha ao devolver a reserva %s", ident)
 
     async def limpar() -> None:
-        """Apaga o que venceu. Roda a cada início, porque não há processo agendado."""
+        """Apaga o que venceu. Roda a cada início e nos horários agendados no vercel.json."""
         async with abrir_registro(config, limites) as registro:
             vencidas = await registro.vencidas()
             if not vencidas:
@@ -200,6 +200,12 @@ def criar_rotas(
             dados = _carregar(cenarios()[linha["cenario"]])
             grafo = montar_grafo(dados, _SemModelo(), Regras(), salvador)
             return linha, await grafo.aget_state(alvo)
+
+    @rotas.get("/manutencao")
+    async def manutencao() -> dict[str, str]:
+        """Aberta de propósito: só apaga o que já venceu, o mesmo que cada início faz."""
+        await limpar()
+        return {"status": "ok"}
 
     @rotas.get("/cenarios")
     async def listar() -> dict[str, Any]:

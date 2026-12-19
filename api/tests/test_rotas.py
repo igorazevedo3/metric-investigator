@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import re
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -371,6 +372,39 @@ async def test_reserva_abandonada_vence_sozinha(config: Config) -> None:
             await registro.reservar("ana", "ip", "c", limitar=True)
         relogio[0] += 601
         await registro.reservar("ana", "ip", "c", limitar=True)
+
+
+def test_a_manutencao_apaga_so_o_que_venceu(abrir: Abrir, config: Config) -> None:
+    demo = abrir()
+    antiga, _ = iniciar(demo.pessoa("198.51.100.1"))
+
+    async def envelhecer() -> None:
+        async with abrir_registro(config) as registro:
+            await registro.banco.executar("update investigacoes set criada_em = criada_em - 86401")
+
+    asyncio.run(envelhecer())
+
+    # Gravada direto: iniciar outra já limparia a antiga, e o teste não provaria nada.
+    async def reservar() -> str:
+        async with abrir_registro(config) as registro:
+            return await registro.reservar("outra", "rede", "checkout-mobile", limitar=True)
+
+    recente = asyncio.run(reservar())
+    assert {x["id"] for x in asyncio.run(_linhas(config))} == {antiga, recente}
+    resposta = demo.pessoa().get("/api/manutencao")
+    assert (resposta.status_code, resposta.json()) == (200, {"status": "ok"})
+    assert [x["id"] for x in asyncio.run(_linhas(config))] == [recente]
+
+
+def test_agendamentos_da_vercel_apontam_para_a_manutencao(abrir: Abrir) -> None:
+    raiz = Path(__file__).parents[2]
+    crons = json.loads((raiz / "vercel.json").read_text("utf-8"))["crons"]
+    # O Supabase pede algumas consultas por dia para não pausar o projeto gratuito.
+    assert len({c["schedule"] for c in crons}) >= 3
+    for cron in crons:
+        assert abrir().pessoa().get(cron["path"]).status_code == 200
+        # No plano gratuito, mais de uma vez por dia no mesmo agendamento derruba o deploy.
+        assert re.fullmatch(r"\d+ \d+ \* \* \*", cron["schedule"])
 
 
 # ---------------------------------------------------------------- configuração
