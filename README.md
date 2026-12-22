@@ -2,7 +2,13 @@
 
 [Leia em português](README.pt.md) · **[Open the demo](https://metric-investigator.vercel.app/en)**
 
-An agent that investigates why an e-commerce metric changed. It measures the drop, forms suspicions, waits for your approval, tests them against the data and answers with the likely cause. When the data does not point to a cause, it says it does not know.
+**An agent that finds the likely cause when an e-commerce metric changes. On synthetic data, it got 75 of 75 eval runs right, against 54 for a single call to the same LLM.**
+
+- **Problem.** When conversion drops, someone has to explain why, and quickly. Checking segment by segment takes time, and an LLM on its own can name a cause that does not exist.
+- **Solution.** The agent measures the drop, forms suspicions, waits for your approval and tests them against the data. When the data does not point to a cause, it says it does not know.
+- **What makes it different.** The LLM decides what to investigate, and code does all the math. Every investigated number can be traced to its source.
+- **Results.** It solved 15 of 15 runs with two causes, where the single call solved none. Each question costs about US$0.003 and takes 12 seconds (median).
+- **Limits.** The evals cover only 25 cases, and the answer is a likely cause, not proof. For drops with a single cause, one LLM call is cheaper and nearly as accurate.
 
 ![The agent's answer, with technical mode open next to it](docs/imagens/resposta.en.png)
 

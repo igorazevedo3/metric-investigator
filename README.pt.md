@@ -2,7 +2,13 @@
 
 [Read in English](README.md) · **[Abrir a demo](https://metric-investigator.vercel.app/pt)**
 
-Um agente que investiga por que uma métrica de e-commerce mudou. Ele mede a queda, propõe suspeitas, espera você aprovar, testa nos dados e responde com a causa provável. Quando os dados não apontam uma causa, ele diz que não sabe.
+**Um agente que encontra a causa provável quando uma métrica de e-commerce muda. Em dados sintéticos, ele acertou 75 de 75 execuções dos evals, contra 54 de uma única chamada ao mesmo LLM.**
+
+- **Problema.** Quando a conversão cai, alguém precisa explicar o motivo, e rápido. Conferir segmento por segmento leva tempo, e um LLM sozinho pode apontar uma causa que não existe.
+- **Solução.** O agente mede a queda, levanta suspeitas, espera você aprovar e testa nos dados. Quando os dados não apontam uma causa, ele diz que não sabe.
+- **Diferencial.** O LLM decide o que investigar, e o código faz todas as contas. Todo número investigado tem origem rastreável.
+- **Resultados.** Ele acertou 15 de 15 execuções com duas causas, e a chamada única não acertou nenhuma. Cada pergunta custa cerca de US$ 0,003 e leva 12 segundos (mediana).
+- **Limites.** Os evals cobrem só 25 casos, e a resposta é uma causa provável, não uma prova. Para quedas com uma causa só, uma chamada ao LLM é mais barata e acerta quase o mesmo.
 
 ![A resposta do agente, com o modo técnico aberto ao lado](docs/imagens/resposta.pt.png)
 
