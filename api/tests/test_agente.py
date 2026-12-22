@@ -344,7 +344,7 @@ def _rotas_do_codigo() -> set[tuple[str, str]]:
     return rotas
 
 
-@pytest.mark.parametrize("arquivo", ["README.md", "README.en.md"])
+@pytest.mark.parametrize("arquivo", ["README.md", "README.pt.md"])
 def test_o_diagrama_do_readme_segue_as_rotas_do_grafo(arquivo: str) -> None:
     texto = (Path(__file__).parents[2] / arquivo).read_text("utf-8")
     diagrama = texto[texto.index("flowchart TD") :].split("```")[0]
