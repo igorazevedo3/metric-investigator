@@ -70,10 +70,10 @@ test('os resultados na tela são os do relatório de evals', () => {
     const ingles = en.construcao.custo.match(/US\$([\d.]+\d)/g)?.[chave]
     assert.equal(ingles, `US$${custo.replace(',', '.')}`)
     // O README repete os mesmos resultados, nos dois idiomas.
-    assert.ok(ler('../../README.md').includes(`${numero(campo)} de ${numero('total')}`))
-    assert.ok(ler('../../README.en.md').includes(`${numero(campo)} of ${numero('total')}`))
-    assert.ok(ler('../../README.md').includes(`US$ ${custo}`))
-    assert.ok(ler('../../README.en.md').includes(`US$${custo.replace(',', '.')}`))
+    assert.ok(ler('../../README.pt.md').includes(`${numero(campo)} de ${numero('total')}`))
+    assert.ok(ler('../../README.md').includes(`${numero(campo)} of ${numero('total')}`))
+    assert.ok(ler('../../README.pt.md').includes(`US$ ${custo}`))
+    assert.ok(ler('../../README.md').includes(`US$${custo.replace(',', '.')}`))
   }
 })
 

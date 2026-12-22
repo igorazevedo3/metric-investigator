@@ -1,71 +1,73 @@
 # Metric Investigator
 
-[Read in English](README.en.md) · **[Abrir a demo](https://metric-investigator.vercel.app/pt)**
+[Leia em português](README.pt.md) · **[Open the demo](https://metric-investigator.vercel.app/en)**
 
-Um agente que investiga por que uma métrica de e-commerce mudou. Ele mede a queda, propõe suspeitas, espera você aprovar, testa nos dados e responde com a causa provável. Quando os dados não apontam uma causa, ele diz que não sabe.
+An agent that investigates why an e-commerce metric changed. It measures the drop, forms suspicions, waits for your approval, tests them against the data and answers with the likely cause. When the data does not point to a cause, it says it does not know.
 
-![A resposta do agente, com o modo técnico aberto ao lado](docs/imagens/resposta.pt.png)
+![The agent's answer, with technical mode open next to it](docs/imagens/resposta.en.png)
 
-A demo conta a história em cinco mensagens e leva uns dois minutos. Os exemplos são gravações de execuções reais, com um texto mais curto para a história. O original do agente fica a um clique. Também dá para rodar o agente ao vivo, uma vez por dia.
+The demo tells the story in five messages and takes about two minutes. The examples are recordings of real runs, with shorter text for the story. The agent's original text is one click away. You can also run the agent live, once a day.
 
-## Como funciona
+The code, the docs and the pull requests are in Portuguese. The app works in both languages.
 
-**O LLM decide o que investigar. O código faz todas as contas.**
+## How it works
+
+**The LLM decides what to investigate. Code does all the math.**
 
 ```mermaid
 flowchart LR
-    pergunta([Pergunta]) --> entende[Entende a pergunta<br/>LLM]
-    entende --> mede[Mede a mudança<br/>código]
-    mede --> suspeita[Levanta suspeitas<br/>LLM]
-    suspeita --> aprova[/Você aprova, edita<br/>ou inclui/]
-    aprova --> testa[Testa em paralelo<br/>LLM escolhe, código calcula]
-    testa --> escreve[Escreve<br/>LLM]
-    escreve --> confere{Todo número<br/>tem origem?<br/>código}
-    confere -->|Não| escreve
-    confere -->|Sim| resposta([Resposta])
-    testa -.->|Nada se sustenta| suspeita2[Segunda rodada<br/>de suspeitas]
-    suspeita2 -.-> testa
+    question([Question]) --> understand[Understands the question<br/>LLM]
+    understand --> measure[Measures the change<br/>code]
+    measure --> suspect[Forms suspicions<br/>LLM]
+    suspect --> approve[/You approve, edit<br/>or add/]
+    approve --> test[Tests in parallel<br/>LLM chooses, code computes]
+    test --> write[Writes<br/>LLM]
+    write --> check{Does every number<br/>have a source?<br/>code}
+    check -->|No| write
+    check -->|Yes| answer([Answer])
+    test -.->|Nothing holds up| second[Second round<br/>of suspicions]
+    second -.-> test
 ```
 
 <details>
-<summary><strong>Ver o grafo completo do LangGraph</strong></summary>
+<summary><strong>See the full LangGraph graph</strong></summary>
 
-São 11 nós, com os nomes usados no [código](api/investigador/agente/grafo.py). Azul chama o LLM, branco é só código, e laranja é a pessoa.
+There are 11 nodes, with the names used in the [code](api/investigador/agente/grafo.py). Blue calls the LLM, white is code only, and orange is the person.
 
 ```mermaid
 flowchart TD
-    inicio([Pergunta]) --> interpretar
-    interpretar["<b>interpretar</b><br/>métrica e períodos"]
-    medir_variacao["<b>medir_variacao</b><br/>a mudança é real?"]
-    propor_hipoteses["<b>propor_hipoteses</b><br/>de 3 a 5 suspeitas"]
-    aguardar_aprovacao[/"<b>aguardar_aprovacao</b><br/>interrupt: salva o estado e para"/]
-    testar_hipotese[["<b>testar_hipotese</b><br/>LLM escolhe, código calcula"]]
-    avaliar["<b>avaliar</b><br/>pesos e causas"]
-    novas_hipoteses["<b>novas_hipoteses</b><br/>até 3, sem nova pausa"]
-    redigir["<b>redigir</b><br/>texto sem números"]
-    verificar["<b>verificar</b><br/>origem de cada número"]
-    analise_direcionada["<b>analise_direcionada</b><br/>mais uma suspeita"]
-    encerrar["<b>encerrar</b><br/>preenche os números"]
+    inicio([Question]) --> interpretar
+    interpretar["<b>interpretar</b><br/>metric and periods"]
+    medir_variacao["<b>medir_variacao</b><br/>is the change real?"]
+    propor_hipoteses["<b>propor_hipoteses</b><br/>3 to 5 suspicions"]
+    aguardar_aprovacao[/"<b>aguardar_aprovacao</b><br/>interrupt: saves the state and stops"/]
+    testar_hipotese[["<b>testar_hipotese</b><br/>LLM chooses, code computes"]]
+    avaliar["<b>avaliar</b><br/>weights and causes"]
+    novas_hipoteses["<b>novas_hipoteses</b><br/>up to 3, with no new pause"]
+    redigir["<b>redigir</b><br/>text without numbers"]
+    verificar["<b>verificar</b><br/>source of each number"]
+    analise_direcionada["<b>analise_direcionada</b><br/>one more suspicion"]
+    encerrar["<b>encerrar</b><br/>fills in the numbers"]
 
     interpretar --> medir_variacao
     medir_variacao --> propor_hipoteses
     propor_hipoteses --> aguardar_aprovacao
-    aguardar_aprovacao ==>|uma execução por suspeita, em paralelo| testar_hipotese
+    aguardar_aprovacao ==>|one run per suspicion, in parallel| testar_hipotese
     testar_hipotese --> avaliar
-    avaliar -->|há causa| redigir
-    avaliar -->|nada se sustenta, 1ª vez| novas_hipoteses
+    avaliar -->|a cause was found| redigir
+    avaliar -->|nothing holds up, 1st time| novas_hipoteses
     novas_hipoteses ==> testar_hipotese
     redigir --> verificar
-    verificar -->|texto reprovado, 1ª vez| redigir
-    verificar -->|evidência fraca, 1ª vez| analise_direcionada
+    verificar -->|text rejected, 1st time| redigir
+    verificar -->|weak evidence, 1st time| analise_direcionada
     analise_direcionada ==> testar_hipotese
-    verificar -->|aprovado ou 2ª reprovação| encerrar
+    verificar -->|approved, or rejected twice| encerrar
 
-    interpretar -.->|fora do escopo| encerrar
-    medir_variacao -.->|sem variação| encerrar
-    aguardar_aprovacao -.->|cancelada| encerrar
-    avaliar -.->|nada se sustenta de novo| encerrar
-    encerrar --> fim([Relatório])
+    interpretar -.->|out of scope| encerrar
+    medir_variacao -.->|no real change| encerrar
+    aguardar_aprovacao -.->|cancelled| encerrar
+    avaliar -.->|nothing holds up again| encerrar
+    encerrar --> fim([Report])
 
     classDef llm fill:#dfe6ff,stroke:#2b4acb,color:#16233a
     classDef codigo fill:#ffffff,stroke:#16233a,color:#16233a
@@ -77,77 +79,77 @@ flowchart TD
     class inicio,fim ponta
 ```
 
-Qualquer nó também pode ir direto para `encerrar` quando o LLM falha ou o limite de chamadas acaba. Nesse caso, a pessoa recebe um resultado parcial, e não um erro. Um teste compara este diagrama com as rotas do código.
+Any node can also go straight to `encerrar` (finish) when the LLM fails or the call limit runs out. The person then gets a partial result instead of an error. A test compares this diagram with the routes in the code.
 
 </details>
 
-- **Números rastreáveis.** O LLM nunca digita um número. Ele escreve códigos como `{{E1.variacao_pct}}`, e o código preenche o valor. Na página, cada número investigado abre a conta que o gerou.
-- **Pausa de verdade.** O LangGraph salva o estado e encerra a função enquanto você decide. A retomada acontece em outra requisição.
-- **Causas sem contagem dupla.** Se duas causas atingem os mesmos clientes, essa parte da queda é contada uma vez só.
-- **Sem SQL do LLM.** Ele escolhe entre seis análises prontas e testadas.
+- **Traceable numbers.** The LLM never types a number. It writes codes such as `{{E1.variacao_pct}}`, and code fills in the value. On the page, each investigated number opens the math behind it.
+- **A real pause.** LangGraph saves the state and the function ends while you decide. The run resumes in a separate request.
+- **No double counting.** If two causes hit the same customers, that part of the drop is counted only once.
+- **No SQL from the LLM.** It chooses among six ready-made, tested analyses.
 
-## Precisava mesmo de um agente?
+## Did this really need an agent?
 
-Comparei com uma única chamada ao mesmo LLM, que recebe as contas já prontas. São 25 casos com resposta conhecida, 3 vezes cada:
+I compared it with a single call to the same LLM, which gets the math already done. There are 25 cases with a known answer, 3 runs each:
 
-| | Agente | Uma chamada |
+| | Agent | Single call |
 |---|---|---|
-| **Execuções certas** | **75 de 75** | 54 de 75 |
-| Só os 10 casos guardados até o fim | 30 de 30 | 21 de 30 |
-| Casos com duas causas | 15 de 15 | 0 de 15 |
-| Afirmou uma causa que não existia | 0 | 4 |
-| Custo por pergunta | US$ 0,0026 | US$ 0,0004 |
-| Tempo mediano | 12 s | 4 s |
+| **Correct runs** | **75 of 75** | 54 of 75 |
+| Only the 10 cases held back until the end | 30 of 30 | 21 of 30 |
+| Cases with two causes | 15 of 15 | 0 of 15 |
+| Claimed a cause that did not exist | 0 | 4 |
+| Cost per question | US$0.0026 | US$0.0004 |
+| Median time | 12 s | 4 s |
 
-Para quedas com uma causa só, a chamada única quase empata e custa menos. O agente se paga quando há mais de uma causa ou quando nada mudou de verdade.
+For drops with a single cause, the single call nearly ties and costs less. The agent pays off when there is more than one cause, or when nothing really changed.
 
-**Leia com cuidado:** os dados são sintéticos, e 25 casos são poucos. O desempenho real está entre cerca de 87% e 100% (intervalo de 95%). Método, casos e limitações estão em [evals/README.md](evals/README.md).
+**Read with care:** the data is synthetic, and 25 cases are few. Real performance is somewhere between about 87% and 100% (95% interval). The method, cases and limitations are in [evals/README.md](evals/README.md), in Portuguese.
 
-## Do zero à produção
+## From zero to production
 
-Defini o produto, tomei as decisões e dirigi agentes de código. Eles escreveram o código, com o Claude Code. Cada entrega só avançou depois do meu teste e do meu merge.
+I defined the product, made the decisions and directed coding agents. They wrote the code, using Claude Code. Each delivery moved forward only after my own test and my merge.
 
-![Mapa do processo em nove etapas: problema, desenho, prova de risco, contas, agente, evals, API, interface e publicação. Há sete merges meus, quatro caminhos abandonados e o que decidi em cada etapa. A tabela abaixo traz os detalhes.](docs/imagens/processo.pt.png)
+![Process map in nine stages: problem, design, risk check, math, agent, evals, API, interface and release. It shows my seven merges, four abandoned paths and what I decided at each stage. The table below has the details.](docs/imagens/processo.en.png)
 
-| Etapa | O que aconteceu | Onde ver |
+| Stage | What happened | Where to look |
 |---|---|---|
-| **1. Problema** | Comparei opções, como analista de dados, dossiê de empresas e análise de feedback. Escolhi investigar métricas: une análise e pesquisa, e a resposta certa pode ser conferida | [Desenho, v1](docs/desenho-v1.md) |
-| **2. Desenho** | Fui entrevistado sobre os pontos fracos do primeiro fluxo e decidi cada um. Só então aprovei a especificação e o plano | [Desenho, v2](docs/desenho-v2.md), [especificação](docs/especificacao.md), [plano](docs/plano-ondas.md) |
-| **3. Prova de risco** | Antes de investir no agente, um grafo mínimo provou que dava para pausar e retomar na Vercel | [PR 1](https://github.com/igorazevedo3/metric-investigator/pull/1) |
-| **4. Contas** | Dados de exemplo e seis análises testadas, ainda sem LLM | [PR 2](https://github.com/igorazevedo3/metric-investigator/pull/2) |
-| **5. Agente** | Investigação completa no terminal, com verificador de números | [PR 3](https://github.com/igorazevedo3/metric-investigator/pull/3) |
-| **6. Evals** | Casos com resposta conhecida, escritos antes da primeira execução, e a comparação com uma chamada única | [PR 4](https://github.com/igorazevedo3/metric-investigator/pull/4) |
-| **7. API** | Streaming, limite por pessoa e teto diário para proteger a chave | [PR 5](https://github.com/igorazevedo3/metric-investigator/pull/5) |
-| **8. Interface** | Reprovei duas versões. A terceira nasceu de um protótipo aprovado antes do código | [PR 6](https://github.com/igorazevedo3/metric-investigator/pull/6) |
-| **9. Publicação** | Medição final com os 10 casos guardados, teste de clone limpo e este README | [PR 7](https://github.com/igorazevedo3/metric-investigator/pull/7) |
+| **1. Problem** | I compared options such as a data analyst, company profiles and feedback analysis. I chose to investigate metrics: it combines analysis and research, and the right answer can be checked | [Design, v1](docs/desenho-v1.md) |
+| **2. Design** | I was interviewed about the weak points of the first flow and settled each one. Only then did I approve the specification and the plan | [Design, v2](docs/desenho-v2.md), [specification](docs/especificacao.md), [plan](docs/plano-ondas.md) |
+| **3. Risk check** | Before investing in the agent, a minimal graph proved that it could pause and resume on Vercel | [PR 1](https://github.com/igorazevedo3/metric-investigator/pull/1) |
+| **4. Math** | Sample data and six tested analyses, still without an LLM | [PR 2](https://github.com/igorazevedo3/metric-investigator/pull/2) |
+| **5. Agent** | A full investigation in the terminal, with a number checker | [PR 3](https://github.com/igorazevedo3/metric-investigator/pull/3) |
+| **6. Evals** | Cases with a known answer, written before the first run, and the comparison with a single call | [PR 4](https://github.com/igorazevedo3/metric-investigator/pull/4) |
+| **7. API** | Streaming, a limit per person and a daily cap to protect the key | [PR 5](https://github.com/igorazevedo3/metric-investigator/pull/5) |
+| **8. Interface** | I rejected two versions. The third came from a prototype approved before the code | [PR 6](https://github.com/igorazevedo3/metric-investigator/pull/6) |
+| **9. Release** | Final measurement on the 10 held-back cases, a clean-clone test and this README | [PR 7](https://github.com/igorazevedo3/metric-investigator/pull/7) |
 
-Toda etapa de código seguiu o mesmo ciclo: critérios de aceite escritos antes, testes, verificação automática, uma PR e um roteiro de teste que eu executei.
+Every coding stage followed the same cycle: acceptance criteria written first, tests, an automated check, one pull request and a test script that I ran myself.
 
-### As decisões que definiram o produto
+### The decisions that shaped the product
 
-| Decidi | Em vez de | Por quê |
+| I chose | Instead of | Why |
 |---|---|---|
-| A pessoa aprova as suspeitas antes do teste | A pessoa só acompanhar, como o agente de código recomendou | Controle sobre o que é investigado. Custo: salvar o estado durante a pausa |
-| Análises prontas, e o LLM só escolhe | O LLM escrever SQL | Seguro, rastreável e fácil de avaliar. Custo: só investiga o que elas cobrem |
-| Causa principal e contribuintes, com peso | Uma causa só | Quedas reais podem ter mais de uma. É onde a chamada única falha |
-| Publicar só com 80% de acerto e todo número rastreável | Publicar com qualquer nota | Os evals viram critério de lançamento. A meta foi definida antes do código |
-| Exemplos gravados, mais uma execução ao vivo por dia | Pedir a chave do visitante ou mostrar só gravações | Qualquer pessoa vê o valor sem configurar nada, e o gasto fica limitado |
-| SQLite no clone e Supabase na demo | Banco externo para todos | Quem clona só precisa da chave da OpenAI |
+| A person approves the suspicions before testing | The person only watching, as the coding agent recommended | Control over what gets investigated. Cost: saving the state during the pause |
+| Ready-made analyses that the LLM only picks | The LLM writing SQL | Safe, traceable and easy to evaluate. Cost: it only investigates what they cover |
+| A main cause plus contributors, with weights | A single cause | Real drops can have more than one. This is where the single call fails |
+| Releasing only at 80% accuracy with every number traceable | Releasing with any score | Evals become the release bar. It was set before the code |
+| Recorded examples, plus one live run a day | Asking visitors for their own key, or showing only recordings | Anyone can see the value without setup, and spending stays capped |
+| SQLite in a clone and Supabase in the demo | An external database for everyone | A clone needs only the OpenAI key |
 
-### O que deu errado e mudou o caminho
+### What went wrong and changed the path
 
-- **A aprovação era pulada.** No meu teste, a página aprovava as suspeitas sozinha. Os testes do agente não pegavam, porque sempre clicavam antes de as suspeitas ficarem prontas.
-- **A interface passava nos testes e era ruim de usar.** A primeira versão pulava na tela, e a segunda não contava uma história. Passei a exigir um protótipo antes do código.
-- **A comparação dos evals estava injusta.** Questionei uma saída estranha, e a chamada única podia responder com um segmento em branco. Depois da correção, ela foi medida de novo.
-- **A segunda causa era descartada.** Os evals mostraram que o corte era o mesmo da causa principal, mesmo depois do desconto da sobreposição.
-- **Um modelo 13 vezes mais caro não acertou mais.** Ficou o mais barato.
-- **O banco e o primeiro deploy falharam cedo.** Uma das conexões do Supabase ignorava o schema do projeto, e o disco da Vercel é somente leitura. A prova de risco existia para isso.
+- **The approval was being skipped.** In my test, the page approved the suspicions by itself. The agent's tests missed it because they always clicked before the suspicions were ready.
+- **The interface passed the tests and was bad to use.** The first version jumped around the screen, and the second told no story. I started requiring a prototype before the code.
+- **The eval comparison was unfair.** I questioned an odd output, and it turned out the single call could answer with a blank segment. Once fixed, it was measured again.
+- **The second cause was being dropped.** The evals showed that its cutoff was the same as the main cause's, even after removing the overlap.
+- **A model 13 times more expensive was not more accurate.** The cheaper one stayed.
+- **The database and the first deploy failed early.** One of the Supabase connections ignored the project's schema, and Vercel's disk is read-only. That is what the risk check was for.
 
-O [registro de decisões](docs/decisoes.md) tem a lista completa, com quem decidiu e o motivo.
+The [decision log](docs/decisoes.md) has the full list, with who decided and why. It is in Portuguese.
 
-## Rodar na sua máquina
+## Run it on your machine
 
-Você precisa de [uv](https://docs.astral.sh/uv/getting-started/installation/), [Node.js 24](https://nodejs.org) e uma [chave da OpenAI](https://platform.openai.com/api-keys) com crédito. Uma investigação custa cerca de US$ 0,003.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), [Node.js 24](https://nodejs.org) and an [OpenAI key](https://platform.openai.com/api-keys) with credit. One investigation costs about US$0.003.
 
 ```bash
 git clone https://github.com/igorazevedo3/metric-investigator.git
@@ -155,16 +157,16 @@ cd metric-investigator
 cp .env.example .env
 ```
 
-Abra o `.env`, preencha `OPENAI_API_KEY` e deixe o resto como está. Depois, use dois terminais, os dois a partir da pasta do projeto.
+Open `.env`, fill in `OPENAI_API_KEY` and leave the rest as it is. Then use two terminals, both starting from the project folder.
 
-Terminal 1, a API:
+Terminal 1, the API:
 
 ```bash
 cd api
 uv run --env-file ../.env uvicorn main:app --port 8123
 ```
 
-Terminal 2, a página:
+Terminal 2, the page:
 
 ```bash
 cd web
@@ -172,85 +174,85 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Abra http://localhost:3000 e clique em "Prefere fazer a sua pergunta?". No clone não há limite de execuções, e o estado fica em um arquivo SQLite.
+Open http://localhost:3000 and click "Rather ask your own question?". A clone has no run limit, and the state lives in a SQLite file.
 
-Também funciona só pelo terminal:
+It also works from the terminal alone:
 
 ```bash
 cd api
-uv run --env-file ../.env python -m investigador.agente.cli cenarios/duas-causas
+uv run --env-file ../.env python -m investigador.agente.cli cenarios/duas-causas --idioma en
 ```
 
-## Usar os seus dados
+## Use your own data
 
-Crie uma pasta em `api/cenarios/`, por exemplo `minha-loja`, com dois arquivos e um opcional. Não é preciso mudar código.
+Create a folder in `api/cenarios/`, for example `my-store`, with two files and an optional third. No code changes are needed.
 
-**`dados.csv`**: uma linha por dia e combinação de segmentos, com pelo menos 8 semanas.
+**`dados.csv`**: one row per day and combination of segments, covering at least 8 weeks.
 
 ```csv
-dia,plano,origem,visitas,cadastros,assinaturas
-2026-09-01,basico,parceiros,905,271,108
-2026-09-01,basico,site,1512,455,181
+day,plan,source,visits,signups,subscriptions
+2026-09-01,basic,partners,905,271,108
+2026-09-01,basic,site,1512,455,181
 ```
 
-**`config.yaml`**: diz o que é cada coluna. O funil vai da etapa maior para a menor.
+**`config.yaml`**: says what each column is. The funnel goes from the largest step to the smallest. The keys stay in Portuguese.
 
 ```yaml
-nome: Minha loja
-coluna_data: dia
-dimensoes: [plano, origem]
-funil: [visitas, cadastros, assinaturas]
+nome: My store
+coluna_data: day
+dimensoes: [plan, source]
+funil: [visits, signups, subscriptions]
 metricas:
-  taxa_assinatura: { numerador: assinaturas, denominador: visitas }
+  subscription_rate: { numerador: subscriptions, denominador: visits }
 ```
 
-**`eventos.csv`** (opcional): o que aconteceu no período, como uma campanha ou um deploy. Ajuda o agente a levantar suspeitas.
+**`eventos.csv`** (optional): what happened in the period, such as a campaign or a deploy. It helps the agent form suspicions.
 
 ```csv
 data,tipo,descricao,dimensao,valor
-2026-11-10,site,Novo formulário para quem vem de parceiros,origem,parceiros
+2026-11-10,site,New form for people coming from partners,source,partners
 ```
 
-Confira a pasta antes de investigar. O comando mostra cada problema e como corrigir:
+Check the folder before investigating. The command lists each problem and how to fix it, in Portuguese:
 
 ```bash
 cd api
-uv run python -m investigador.dados.validar cenarios/minha-loja
+uv run python -m investigador.dados.validar cenarios/my-store
 ```
 
-Depois, reinicie a API, escolha a sua loja na página e cite a sua métrica na pergunta: "Por que a taxa de assinatura caiu na última semana?".
+Then restart the API, pick your store on the page and name your metric in the question: "Why did the subscription rate drop last week?".
 
-**Privacidade:** o CSV fica na sua máquina, mas os totais por segmento e os eventos vão para a OpenAI. Não inclua dados pessoais.
+**Privacy:** the CSV stays on your machine, but totals per segment and the events are sent to OpenAI. Do not include personal data.
 
-## Tecnologias
+## Stack
 
-| Parte | Com o quê |
+| Part | Built with |
 |---|---|
-| Agente | LangGraph, LangChain, OpenAI `gpt-6-luna` |
-| API | FastAPI, com respostas em streaming |
-| Página | Next.js, React, TypeScript |
-| Observabilidade | LangSmith, opcional no clone |
-| Estado e limites | Supabase na demo, SQLite no clone |
-| Publicação | Vercel, com verificação no GitHub Actions |
+| Agent | LangGraph, LangChain, OpenAI `gpt-6-luna` |
+| API | FastAPI, with streamed responses |
+| Page | Next.js, React, TypeScript |
+| Observability | LangSmith, optional in a clone |
+| State and limits | Supabase in the demo, SQLite in a clone |
+| Deployment | Vercel, checked by GitHub Actions |
 
 ```text
-api/       agente, análises, limites e cenários de exemplo
-web/       a página, em português e inglês
-evals/     casos, notas e resultados
-docs/      desenho, especificação, plano e decisões
-scripts/   verify.sh: lint, tipos, testes e build, sem chamar o LLM
+api/       agent, analyses, limits and sample scenarios
+web/       the page, in Portuguese and English
+evals/     cases, scores and results
+docs/      design, specification, plan and decisions
+scripts/   verify.sh: lint, types, tests and build, without calling the LLM
 ```
 
-Para publicar a sua própria versão, siga as seções 3 a 5 do [.env.example](.env.example).
+To deploy your own version, follow sections 3 to 5 of [.env.example](.env.example).
 
-## Limitações
+## Limitations
 
-- **Aponta causa provável, e não prova.** Ele mostra onde a queda se concentra e o que coincide com ela.
-- **Não procura causas cruzadas**, como "celular, e só no Nordeste".
-- **Compara os últimos 7 dias com os 7 anteriores**, se a pergunta não citar datas. Mudanças lentas, ao longo de meses, não foram testadas.
-- **O limite da demo pode ser burlado** por quem troca de rede e de navegador. Há um teto diário para todos.
-- **Testado só no Chrome.** Safari, Firefox e leitores de tela ainda não foram testados.
+- **It points to a likely cause, not proof.** It shows where the drop is concentrated and what coincides with it.
+- **It does not look for crossed causes**, such as "mobile, and only in the Northeast".
+- **It compares the last 7 days with the 7 before them**, unless the question gives dates. Slow changes over months were not tested.
+- **The demo limit can be bypassed** by switching networks and browsers. There is a daily cap for everyone.
+- **Tested only in Chrome.** Safari, Firefox and screen readers have not been tested yet.
 
-## Licença
+## License
 
-[MIT](LICENSE). Feito por [Igor Azevedo](https://www.linkedin.com/in/igor-vaz/).
+[MIT](LICENSE). Made by [Igor Vaz](https://www.linkedin.com/in/igor-vaz/).
