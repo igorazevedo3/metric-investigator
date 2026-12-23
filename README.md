@@ -1,6 +1,6 @@
 # Metric Investigator
 
-[Leia em português](README.pt.md) · **[Open the demo](https://metric-investigator.vercel.app/en)**
+[Leia em português](README.pt.md) · **[See the case](https://metric-investigator.vercel.app/en)** · [Open the demo](https://metric-investigator.vercel.app/en/demo)
 
 **An agent that finds the likely cause when an e-commerce metric changes. On synthetic data, it got 75 of 75 eval runs right, against 54 for a single call to the same LLM.**
 
@@ -10,9 +10,16 @@
 - **Results.** It solved 15 of 15 runs with two causes, where the single call solved none. Each question costs about US$0.003 and takes 12 seconds (median).
 - **Limits.** The evals cover only 25 cases, and the answer is a likely cause, not proof. For drops with a single cause, one LLM call is cheaper and nearly as accurate.
 
+| You want to | Start here |
+|---|---|
+| Understand the value, with no code | [Case page](https://metric-investigator.vercel.app/en), then the [two-minute demo](https://metric-investigator.vercel.app/en/demo) |
+| Review the engineering | [Technical mode](https://metric-investigator.vercel.app/en/demo?tecnico=1), [agent graph](api/investigador/agente/grafo.py), [evals](evals/README.md) and [decision log](docs/decisoes.md) |
+| Ask your own question | [Live demo](https://metric-investigator.vercel.app/en/demo?caso=sua): one free run a day, then [your own OpenAI key](#your-own-openai-key) |
+| Clone and adapt | [Run it on your machine](#run-it-on-your-machine), [use your own data](#use-your-own-data) and [change the brand](#change-the-brand) |
+
 ![The agent's answer, with technical mode open next to it](docs/imagens/resposta.en.png)
 
-The demo tells the story in five messages and takes about two minutes. The examples are recordings of real runs, with shorter text for the story. The agent's original text is one click away. You can also run the agent live, once a day.
+The demo tells the story in five messages and takes about two minutes. The examples are recordings of real runs, with shorter text for the story. The agent's original text is one click away. You can also run the agent live: once a day for free, or as often as you need with your own OpenAI key.
 
 The code, the docs and the pull requests are in Portuguese. The app works in both languages.
 
@@ -139,7 +146,7 @@ Every coding stage followed the same cycle: acceptance criteria written first, t
 | Ready-made analyses that the LLM only picks | The LLM writing SQL | Safe, traceable and easy to evaluate. Cost: it only investigates what they cover |
 | A main cause plus contributors, with weights | A single cause | Real drops can have more than one. This is where the single call fails |
 | Releasing only at 80% accuracy with every number traceable | Releasing with any score | Evals become the release bar. It was set before the code |
-| Recorded examples, plus one live run a day | Asking visitors for their own key, or showing only recordings | Anyone can see the value without setup, and spending stays capped |
+| Recorded examples and one free live run a day. After that, the visitor's own key | Asking for a key up front, or showing only recordings | Anyone can see the value without setup, my spending stays capped, and whoever wants more can continue. At first I had ruled out visitor keys |
 | SQLite in a clone and Supabase in the demo | An external database for everyone | A clone needs only the OpenAI key |
 
 ### What went wrong and changed the path
@@ -152,6 +159,14 @@ Every coding stage followed the same cycle: acceptance criteria written first, t
 - **The database and the first deploy failed early.** One of the Supabase connections ignored the project's schema, and Vercel's disk is read-only. That is what the risk check was for.
 
 The [decision log](docs/decisoes.md) has the full list, with who decided and why. It is in Portuguese.
+
+## Your own OpenAI key
+
+After the free run, the demo accepts your key. An investigation costs about US$0.003, on your account.
+
+- **It is not stored.** The key stays in the page's memory and is gone when you reload. It goes through the demo server at each step, over HTTPS, and is not written to the database, the logs or LangSmith. [Tests](api/tests/test_rotas.py) check this.
+- **It is never swapped.** An investigation that starts with your key only continues with your key.
+- **Create a key just for this,** with a [short expiration and a spend limit](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), and revoke it afterwards. If you would rather not send a key to someone else's server, run the project on your machine.
 
 ## Run it on your machine
 
@@ -180,7 +195,7 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Open http://localhost:3000 and click "Rather ask your own question?". A clone has no run limit, and the state lives in a SQLite file.
+Open http://localhost:3000/en/demo?caso=sua to ask your question. A clone has no run limit, and the state lives in a SQLite file.
 
 It also works from the terminal alone:
 
@@ -230,6 +245,16 @@ Then restart the API, pick your store on the page and name your metric in the qu
 
 **Privacy:** the CSV stays on your machine, but totals per segment and the events are sent to OpenAI. Do not include personal data.
 
+## Change the brand
+
+| What | Where |
+|---|---|
+| Name, signature and links | `web/lib/marca.ts` |
+| Colors | top of `web/app/estilos.css` |
+| Fonts | `web/app/[idioma]/layout.tsx` |
+| Logo and icon | `web/public/logo-iamv.png` and `web/app/icon.svg` |
+| Case page text | `web/lib/textos-lp.ts` |
+
 ## Stack
 
 | Part | Built with |
@@ -261,4 +286,6 @@ To deploy your own version, follow sections 3 to 5 of [.env.example](.env.exampl
 
 ## License
 
-[MIT](LICENSE). Made by [Igor Vaz](https://www.linkedin.com/in/igor-vaz/).
+[MIT](LICENSE) for the code. The IAMV Consulting name and logo are not included: replace them in your copy.
+
+Made by [Igor Vaz](https://www.linkedin.com/in/igor-vaz/) · [IAMV Consulting](https://lp.iamv-consulting.com.br/).

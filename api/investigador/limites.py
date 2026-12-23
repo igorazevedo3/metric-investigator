@@ -16,7 +16,8 @@ from psycopg.rows import DictRow
 from investigador.armazenamento import conectar_postgres, preparar_sqlite
 from investigador.config import Config
 
-Codigo = Literal["ja_usou", "muitas_tentativas", "teto_diario"]
+Codigo = Literal["ja_usou", "muitas_tentativas", "teto_diario", "muitas_proprias"]
+PROPRIA = "propria"  # situação de quem paga com a própria chave: não conta nos limites da demo
 TRAVA = 5_071_919  # número fixo e arbitrário, que identifica esta trava no Postgres
 
 # Datas em segundos desde 1970: o mesmo SQL serve para SQLite e Postgres.
@@ -37,6 +38,9 @@ class Limites:
     tentativas: int = 3  # perguntas recusadas por escopo, que não gastam a execução
     por_dia: int = 30
     chamadas_por_dia: int = 90  # inclui as recusadas, que também custam uma chamada
+    # Com a chave do visitante, o gasto não é da demo. O teto só protege o banco e o servidor.
+    proprias_por_pessoa: int = 20
+    proprias_por_dia: int = 300
     validade_s: float = 24 * 3600
     reserva_s: float = 600  # função derrubada no meio não pode prender a pessoa
 
@@ -93,27 +97,44 @@ class Registro:
         self.limites = limites
         self.agora = agora
 
-    async def reservar(self, visitante: str, ip_hash: str, cenario: str, *, limitar: bool) -> str:
+    async def reservar(
+        self, visitante: str, ip_hash: str, cenario: str, *, limitar: bool, propria: bool = False
+    ) -> str:
         """Conta e grava sob a mesma trava: duas requisições juntas não passam as duas."""
         ident = str(uuid4())
         async with self.banco.exclusivo():
             if limitar:
-                await self._conferir(visitante, ip_hash)
+                await self._conferir(visitante, ip_hash, propria)
             await self.banco.executar(
                 "insert into investigacoes (id, visitante, ip_hash, cenario, situacao, criada_em)"
-                " values (?, ?, ?, ?, 'reservada', ?)",
-                [ident, visitante, ip_hash, cenario, self.agora()],
+                " values (?, ?, ?, ?, ?, ?)",
+                [
+                    ident,
+                    visitante,
+                    ip_hash,
+                    cenario,
+                    PROPRIA if propria else "reservada",
+                    self.agora(),
+                ],
             )
         return ident
 
-    async def _conferir(self, visitante: str, ip_hash: str) -> None:
+    async def _conferir(self, visitante: str, ip_hash: str, propria: bool) -> None:
         agora, limites = self.agora(), self.limites
         linhas = await self.banco.executar(
             "select visitante, ip_hash, situacao, criada_em from investigacoes where criada_em > ?",
             [agora - limites.validade_s],
         )
-        gastas = [x for x in linhas if x["situacao"] != "devolvida"]
+        linhas = [x for x in linhas if (x["situacao"] == PROPRIA) == propria]
         minhas = [x for x in linhas if x["visitante"] == visitante or x["ip_hash"] == ip_hash]
+        if propria:
+            if (
+                len(minhas) >= limites.proprias_por_pessoa
+                or len(linhas) >= limites.proprias_por_dia
+            ):
+                raise Recusa("muitas_proprias")
+            return
+        gastas = [x for x in linhas if x["situacao"] != "devolvida"]
         usadas = [
             x
             for x in minhas

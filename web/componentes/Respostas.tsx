@@ -2,6 +2,7 @@
 import type { ReactNode, RefObject } from 'react'
 import type { Estado } from '@/lib/estado'
 import type { Historia } from '@/lib/historias'
+import { MARCA, REPOSITORIO } from '@/lib/marca'
 import { coresDasCausas, maiores, ocorrencias, variacoes, visaoGeral } from '@/lib/medidas'
 import {
   citar,
@@ -18,8 +19,6 @@ import { Barra } from './Barra'
 import { Barras } from './Barras'
 import { Hipoteses, type Rascunho, Revisao } from './Hipoteses'
 import { type Abrir, Citado } from './Numero'
-
-export const REPOSITORIO = 'https://github.com/igorazevedo3/metric-investigator'
 
 export type Contexto = {
   textos: Textos
@@ -450,15 +449,16 @@ export function Construcao({ textos }: { textos: Textos }) {
         {t.ressalva} <a href={`${REPOSITORIO}/blob/main/evals/README.md`}>{t.casos}</a>
       </p>
       <div className="autoria">
-        <h3 className="grande">Igor Azevedo</h3>
+        <h3 className="grande">{MARCA.assinatura}</h3>
         <p>{t.papel}</p>
         <p>
           <code>{FEITO_COM}</code>
         </p>
         <nav>
           <a href={REPOSITORIO}>{t.codigo}</a>
-          <a href="https://www.linkedin.com/in/igor-vaz/">LinkedIn</a>
-          <a href="https://github.com/igorazevedo3">GitHub</a>
+          <a href={MARCA.site}>{MARCA.empresa}</a>
+          <a href={MARCA.linkedin}>LinkedIn</a>
+          <a href={MARCA.github}>GitHub</a>
         </nav>
       </div>
     </>

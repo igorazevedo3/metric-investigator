@@ -328,19 +328,34 @@ const pt = {
   aoVivo: {
     titulo: 'Faça a sua pergunta',
     texto:
-      'O agente roda de verdade, com a mesma loja fictícia. Na demo pública, cada pessoa tem uma investigação a cada 24 horas.',
+      'O agente roda de verdade, com a mesma loja fictícia. Na demo pública, cada pessoa tem uma investigação grátis a cada 24 horas. Depois dela, dá para continuar com a sua chave da OpenAI.',
     cenario: 'Dados',
     pergunta: 'Pergunta',
     perguntaPadrao: 'Por que a conversão caiu na última semana?',
     aviso: 'A pergunta fica registrada no LangSmith. Não escreva dados pessoais.',
+    avisoPropria:
+      'Com a sua chave, a pergunta não vai para o LangSmith. Não escreva dados pessoais.',
     enviar: 'Investigar ao vivo',
+    enviarPropria: 'Investigar com a minha chave',
     desligado:
-      'A investigação ao vivo está desligada agora. As investigações gravadas funcionam sem ela.',
+      'A investigação grátis está desligada agora. Para investigar ao vivo, use a sua chave da OpenAI. As investigações gravadas funcionam sem ela.',
     nomes: {
       'checkout-mobile': 'Loja A: queda de 18,6%',
       'duas-causas': 'Loja B: queda de 19,1%',
       'queda-geral': 'Loja C: queda de 12,2%',
     } as Record<string, string>,
+  },
+  chave: {
+    titulo: 'Usar a minha chave da OpenAI',
+    rotulo: 'Chave da OpenAI',
+    exemplo: 'sk-…',
+    guarda:
+      'A chave fica só nesta página e some ao recarregar. Ela passa pelo servidor da demo a cada etapa e não é gravada.',
+    custo: 'O gasto é na sua conta: cerca de US$ 0,003 por investigação.',
+    cuidado:
+      'Crie uma chave só para este teste, com validade curta e limite de gasto, e revogue no fim.',
+    criar: 'Criar uma chave',
+    deNovo: 'Esta investigação começou com a sua chave. Ela some ao recarregar a página.',
   },
   erros: {
     conexao: 'A conexão caiu. Confira sua internet e tente de novo, ou veja uma gravação.',
@@ -674,18 +689,35 @@ const en: Textos = {
   aoVivo: {
     titulo: 'Ask your own question',
     texto:
-      'The agent runs for real, on the same fictional store. On the public demo, each person gets one investigation every 24 hours.',
+      'The agent runs for real, on the same fictional store. On the public demo, each person gets one free investigation every 24 hours. After that, you can continue with your own OpenAI key.',
     cenario: 'Data',
     pergunta: 'Question',
     perguntaPadrao: 'Why did conversion drop last week?',
     aviso: 'Your question is logged in LangSmith. Do not enter personal data.',
+    avisoPropria:
+      'With your own key, the question is not sent to LangSmith. Do not enter personal data.',
     enviar: 'Investigate live',
-    desligado: 'Live investigation is off right now. The recorded investigations work without it.',
+    enviarPropria: 'Investigate with my key',
+    desligado:
+      'Free investigations are off right now. To investigate live, use your own OpenAI key. The recorded investigations work without it.',
     nomes: {
       'checkout-mobile': 'Store A: down 18.6%',
       'duas-causas': 'Store B: down 19.1%',
       'queda-geral': 'Store C: down 12.2%',
     },
+  },
+  chave: {
+    titulo: 'Use my OpenAI key',
+    rotulo: 'OpenAI key',
+    exemplo: 'sk-…',
+    guarda:
+      'The key stays on this page only and is gone when you reload. It goes through the demo server at each step and is not stored.',
+    custo: 'The cost is on your account: about US$0.003 per investigation.',
+    cuidado:
+      'Create a key just for this test, with a short expiration and a spend limit, and revoke it afterwards.',
+    criar: 'Create a key',
+    deNovo:
+      'This investigation started with your key. The key is cleared when you reload the page.',
   },
   erros: {
     conexao: 'The connection dropped. Check your internet and try again, or see a recording.',

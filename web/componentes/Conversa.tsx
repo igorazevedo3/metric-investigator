@@ -5,15 +5,18 @@ import { pontoAtual, pronto, type Turno, turnoDoPasso, turnos } from '@/lib/conv
 import { reproduzir, VAZIO } from '@/lib/estado'
 import { abrirGravacao, EXEMPLOS, ehExemplo, type IdExemplo } from '@/lib/gravacoes'
 import { HISTORIAS } from '@/lib/historias'
+import { MARCA } from '@/lib/marca'
 import { formatar, type Referencia } from '@/lib/numeros'
 import { TEXTOS, type Textos } from '@/lib/textos'
 import type { Gravacao, HipoteseRevisada, Idioma } from '@/lib/tipos'
 import { AoVivo } from './AoVivo'
 import { Bastidores, Painel } from './Bastidores'
+import { ChaveDeNovo } from './CampoChave'
 import { Evidencia } from './Evidencia'
 import type { Rascunho } from './Hipoteses'
 import { Construcao, type Contexto, Medida, Onde, Resposta, Suspeitas } from './Respostas'
 import { Testes } from './Testes'
+import { Topo } from './Topo'
 import { TrocaIdioma } from './TrocaIdioma'
 import { marcarEndereco, useAoVivo } from './useAoVivo'
 
@@ -29,9 +32,9 @@ const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
 function Icone() {
   return (
     <svg className="icone" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#16233a" />
+      <rect width="32" height="32" rx="9" fill="#1E3A6B" />
       <rect x="7" y="17" width="4" height="8" rx="1" fill="#fff" />
-      <rect x="14" y="7" width="4" height="18" rx="1" fill="#7f97ff" />
+      <rect x="14" y="7" width="4" height="18" rx="1" fill="#F48A3E" />
       <rect x="21" y="13" width="4" height="12" rx="1" fill="#fff" />
     </svg>
   )
@@ -163,13 +166,14 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
   }
 
   // O endereço diz onde a conversa estava. Recarregar ou enviar o link volta ao mesmo ponto.
-  const { abrir } = aoVivo
+  const { abrir, setPedirChave } = aoVivo
   useEffect(() => {
     const endereco = new URLSearchParams(window.location.search)
     const pedido = endereco.get('caso')
     const id = endereco.get('investigacao')
     const mensagem = Number(endereco.get('mensagem')) || 0
     if (endereco.get('tecnico')) setTecnico(true)
+    if (endereco.get('chave')) setPedirChave(true)
     let valido = true
     if (pedido === 'sua') {
       setCaso('sua')
@@ -197,7 +201,7 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
     return () => {
       valido = false
     }
-  }, [abrir, idioma])
+  }, [abrir, idioma, setPedirChave])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: roda quando uma mensagem entra
   useLayoutEffect(() => {
@@ -263,31 +267,27 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
 
   return (
     <div className={tecnico ? 'tecnico' : undefined}>
-      <header className="topo">
-        <a className="marca" href={`/${idioma}`}>
-          Metric Investigator
-        </a>
-        <div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={tecnico}
-            className="chave"
-            onClick={() => {
-              setTecnico(!tecnico)
-              marcarEndereco({ tecnico: tecnico ? null : '1' })
-            }}
-          >
-            {textos.topo.tecnico}
-            <span aria-hidden="true" />
-          </button>
-          <TrocaIdioma
-            destino={idioma === 'pt' ? 'en' : 'pt'}
-            texto={textos.topo.outroIdioma}
-            nome={textos.topo.nomeDoIdioma}
-          />
-        </div>
-      </header>
+      <Topo idioma={idioma}>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={tecnico}
+          className="chave"
+          onClick={() => {
+            setTecnico(!tecnico)
+            marcarEndereco({ tecnico: tecnico ? null : '1' })
+          }}
+        >
+          {textos.topo.tecnico}
+          <span aria-hidden="true" />
+        </button>
+        <TrocaIdioma
+          destino={idioma === 'pt' ? 'en' : 'pt'}
+          texto={textos.topo.outroIdioma}
+          nome={textos.topo.nomeDoIdioma}
+          caminho="/demo"
+        />
+      </Topo>
 
       <div className="palco">
         <main id="conversa">
@@ -300,8 +300,8 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
                 <p className="nota">
                   {antes}
                   <span className="junto">{gravacao.modelo}</span>
-                  {depois} {textos.abertura.autoria}{' '}
-                  <a href="https://www.linkedin.com/in/igor-vaz/">Igor Azevedo</a>.
+                  {depois} {textos.abertura.autoria} <a href={MARCA.linkedin}>{MARCA.assinatura}</a>
+                  .
                 </p>
               </div>
             )}
@@ -311,6 +311,9 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
                 cenarios={aoVivo.cenarios}
                 pedido={aoVivo.pedido}
                 aviso={aoVivo.aviso}
+                chave={aoVivo.chave}
+                mudarChave={aoVivo.setChave}
+                pedirChave={aoVivo.pedirChave}
                 investigar={(pedido) => void investigar(pedido)}
               />
             )}
@@ -344,6 +347,9 @@ export function Conversa({ idioma, primeira }: { idioma: Idioma; primeira: Grava
             {comecou && proximo && (
               <div className="compositor">
                 {alerta}
+                {revisando && aoVivo.chaveDeNovo && (
+                  <ChaveDeNovo textos={textos} chave={aoVivo.chave} mudar={aoVivo.setChave} />
+                )}
                 <div className="caixa">
                   <span id="proxima">{fala(proximo)}</span>
                   <button

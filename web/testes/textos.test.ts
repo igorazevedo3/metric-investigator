@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { lerEventos } from '../lib/api.ts'
+import { decidir, iniciar, lerEventos } from '../lib/api.ts'
 import { HISTORIAS } from '../lib/historias.ts'
 import { formatar } from '../lib/numeros.ts'
 import { TEXTOS } from '../lib/textos.ts'
+import { TEXTOS_LP } from '../lib/textos-lp.ts'
 
 const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url), 'utf8')
 
@@ -14,8 +15,8 @@ function folhas(valor: unknown, caminho = ''): [string, unknown][] {
 }
 
 test('PT e EN têm as mesmas chaves, todas preenchidas', () => {
-  const pt = folhas([TEXTOS.pt, HISTORIAS.pt])
-  const en = folhas([TEXTOS.en, HISTORIAS.en])
+  const pt = folhas([TEXTOS.pt, HISTORIAS.pt, TEXTOS_LP.pt])
+  const en = folhas([TEXTOS.en, HISTORIAS.en, TEXTOS_LP.en])
   assert.deepEqual(
     en.map(([chave]) => chave),
     pt.map(([chave]) => chave),
@@ -38,7 +39,7 @@ test('PT e EN têm as mesmas chaves, todas preenchidas', () => {
 })
 
 test('nenhum texto visível fica escrito direto no componente', () => {
-  const permitidos = new Set(['Metric Investigator', 'LinkedIn', 'GitHub', 'Igor Azevedo', 'US$'])
+  const permitidos = new Set(['Metric Investigator', 'LinkedIn', 'GitHub', 'US$'])
   const pastas = ['../componentes/', '../app/[idioma]/']
   for (const pasta of pastas) {
     const nomes = readdirSync(new URL(pasta, import.meta.url)).filter((n) => n.endsWith('.tsx'))
@@ -75,6 +76,86 @@ test('os resultados na tela são os do relatório de evals', () => {
     assert.ok(ler('../../README.pt.md').includes(`US$ ${custo}`))
     assert.ok(ler('../../README.md').includes(`US$${custo.replace(',', '.')}`))
   }
+})
+
+test('os números da apresentação são os do relatório de evals e do README', () => {
+  const evals = ler('../../evals/README.md')
+  const agente = evals.split('\n').find((l) => l.includes('**Agente**')) ?? ''
+  const chamada = evals.split('\n').find((l) => l.startsWith('| Uma chamada')) ?? ''
+  const duas = evals.split('\n').find((l) => l.startsWith('| Duas causas')) ?? ''
+  const certas = (linha: string) =>
+    linha
+      .match(/(\d+) de (\d+)/)
+      ?.slice(1)
+      .join('/')
+  const custo = (linha: string) => linha.match(/US\$ ([\d,]+)/)?.[1] ?? 'ausente'
+  const tempo = (linha: string) => linha.match(/(\d+ s) \|$/)?.[1] ?? 'ausente'
+  for (const [idioma, moeda, ponto, leiame] of [
+    ['pt', 'US$ ', ',', 'README.pt.md'],
+    ['en', 'US$', '.', 'README.md'],
+  ] as const) {
+    const { titulo, numeros, ressalva } = TEXTOS_LP[idioma].resultado
+    const emTela = (valor: string) => moeda + valor.replace(',', ponto)
+    assert.equal(numeros.acertos.valor, certas(agente))
+    assert.equal(numeros.duas.valor, certas(duas))
+    assert.ok(titulo.includes('75') && titulo.includes(certas(chamada)?.split('/')[0] ?? 'x'))
+    assert.equal(numeros.custo.valor, emTela(custo(agente)))
+    assert.ok(numeros.custo.texto.includes(emTela(custo(chamada))))
+    assert.equal(numeros.tempo.valor, tempo(agente))
+    assert.ok(numeros.tempo.texto.includes(tempo(chamada)))
+    for (const limite of ['87%', '100%']) {
+      assert.ok(ressalva.includes(limite) && ler(`../../${leiame}`).includes(limite))
+    }
+  }
+})
+
+test('os arquivos que a apresentação cita existem, e as seções do README também', () => {
+  const codigo = ler('../componentes/Apresentacao.tsx')
+  const citados = [...codigo.matchAll(/arquivo\('([^']+)'\)/g)].map((m) => m[1] ?? '')
+  assert.ok(citados.length >= 5)
+  for (const citado of citados) {
+    const [caminho, secao] = citado.split('#')
+    const texto = ler(`../../${caminho}`)
+    if (!secao) continue
+    const secoes = [...texto.matchAll(/^#+ (.+)$/gm)].map((m) =>
+      (m[1] ?? '')
+        .toLowerCase()
+        .replace(/[^\p{L}\d -]/gu, '')
+        .replaceAll(' ', '-'),
+    )
+    assert.ok(secoes.includes(secao), citado)
+  }
+})
+
+test('a chave do visitante não é guardada no navegador nem no endereço', () => {
+  const pastas = ['../componentes/', '../lib/']
+  for (const pasta of pastas) {
+    for (const nome of readdirSync(new URL(pasta, import.meta.url))) {
+      const codigo = ler(pasta + nome).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+      assert.doesNotMatch(codigo, /localStorage|sessionStorage|indexedDB|document\.cookie/, nome)
+    }
+  }
+  const marcados = [...ler('../componentes/useAoVivo.ts').matchAll(/marcarEndereco\(([^)]*)\)/g)]
+  assert.ok(marcados.length > 0)
+  for (const [, partes = ''] of marcados) assert.doesNotMatch(partes, /chave[^:]/)
+})
+
+test('a chave vai no cabeçalho, e só quando existe', async (t) => {
+  const pedidos: RequestInit[] = []
+  t.mock.method(globalThis, 'fetch', async (_: string, pedido: RequestInit) => {
+    pedidos.push(pedido)
+    return new Response('event: etapa\ndata: {"nome":"inicio"}\n\n')
+  })
+  const sinal = new AbortController().signal
+  const pedido = { cenario: 'c', pergunta: 'Por quê?', idioma: 'pt' } as const
+  for (const chave of [' sk-abc_DEF-123 ', '', 'sk-ação']) {
+    for await (const _ of iniciar(pedido, sinal, chave));
+    for await (const _ of decidir('id', 'aprovar', [], sinal, chave));
+  }
+  const cabecalhos = pedidos.map((p) => new Headers(p.headers).get('x-openai-key'))
+  const errada = encodeURIComponent('sk-ação')
+  assert.deepEqual(cabecalhos, ['sk-abc_DEF-123', 'sk-abc_DEF-123', null, null, errada, errada])
+  for (const { body } of pedidos) assert.doesNotMatch(String(body), /sk-/)
 })
 
 test('a API e a tela conhecem os mesmos motivos e desfechos', () => {

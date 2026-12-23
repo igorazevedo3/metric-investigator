@@ -1,22 +1,26 @@
 /* Uma conversa em coluna única. A página só rola depois de um clique.
-   Cor só aparece onde existe causa com evidência. O que não tem explicação é hachurado. */
+   Cor só aparece onde existe causa com evidência. O que não tem explicação é hachurado.
+   As cores são as do design system da IAMV. Para trocar a marca, mude aqui e em lib/marca.ts. */
 :root {
-  --fundo: #f2f5f8;
+  --fundo: #fafaf7;
   --folha: #ffffff;
-  --tinta: #16233a;
-  --apoio: #51607a;
-  --linha: #d5dde6;
+  --tinta: #14284c;
+  --apoio: #4a5568;
+  --linha: #e2e5eb;
   --neutro: #93a1b5;
-  --realce: #e6ecff;
-  --causa-1: #2b4acb;
-  --causa-2: #e07a12;
-  --causa-3: #0e8f83;
+  --realce: #f5e9d7;
+  --causa-1: #255ca6;
+  --causa-2: #e0762a;
+  --causa-3: #2f8f5e;
+  --escuro: #0e1d38;
+  --destaque: #f48a3e;
   --hachura: repeating-linear-gradient(-45deg, #93a1b5 0 1.5px, transparent 1.5px 7px);
   --raio: 0.75rem;
   --topo: 3.75rem;
   --compositor: 9rem;
   --texto: var(--fonte-texto), system-ui, sans-serif;
-  --conta: var(--fonte-conta), ui-monospace, monospace;
+  --titulo: var(--fonte-titulo), system-ui, sans-serif;
+  --conta: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 *,
@@ -59,6 +63,7 @@ ol {
 
 h1,
 h2 {
+  font-family: var(--titulo);
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -322,9 +327,18 @@ code {
 }
 
 .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  font-family: var(--titulo);
   font-weight: 700;
   line-height: 1.15;
   text-decoration: none;
+}
+
+.marca img {
+  border-radius: 0.375rem;
 }
 
 .idioma {
@@ -668,6 +682,7 @@ input[type="checkbox"] {
 }
 
 input[type="text"],
+input[type="password"],
 select,
 textarea {
   width: 100%;
@@ -723,6 +738,38 @@ textarea {
 
 .testes h3 {
   flex: 1 1 11rem;
+}
+
+/* Chave do visitante */
+
+.propria {
+  width: 100%;
+  padding: 0 1rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--fundo);
+}
+
+.propria > div {
+  display: grid;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+}
+
+div.propria > div {
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+}
+
+.propria ul {
+  display: grid;
+  gap: 0.25rem;
+  padding-left: 1.125rem;
+  list-style: disc;
+}
+
+.compositor > .propria {
+  margin-bottom: 0.5rem;
 }
 
 /* Resposta */
@@ -967,7 +1014,7 @@ textarea {
   border: 1.5px solid var(--tinta);
   border-radius: 1.25rem;
   background: var(--folha);
-  box-shadow: 0 6px 24px rgb(22 35 58 / 10%);
+  box-shadow: 0 6px 24px rgb(20 40 76 / 10%);
 }
 
 .caixa > span {
@@ -1034,7 +1081,7 @@ textarea {
 }
 
 .evidencia::backdrop {
-  background: rgb(22 35 58 / 45%);
+  background: rgb(20 40 76 / 45%);
 }
 
 .evidencia header {

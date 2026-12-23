@@ -2,19 +2,24 @@
 
 import asyncio
 import json
+import logging
 import os
 import re
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from typing import Any
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from langsmith import utils as langsmith_utils
 from psycopg import sql
 
+from investigador.agente.modelo import Modelo
 from investigador.app import criar_app
 from investigador.armazenamento import conectar_postgres
 from investigador.config import Config
@@ -62,8 +67,13 @@ def config(tmp_path: Path) -> Iterator[Config]:
 
 class Demo:
     def __init__(self, config: Config, modelo: ModeloFalso, limites: Limites | None) -> None:
-        self.app = criar_app(config, lambda: modelo, limites)
         self.modelo = modelo
+        self.chaves: list[str | None] = []  # None é a chave da demo
+        self.app = criar_app(config, self._criar_modelo, limites)
+
+    def _criar_modelo(self, chave: str | None) -> Modelo:
+        self.chaves.append(chave)
+        return self.modelo
 
     def pessoa(self, ip: str = IP) -> TestClient:
         return TestClient(
@@ -405,6 +415,195 @@ def test_agendamentos_da_vercel_apontam_para_a_manutencao(abrir: Abrir) -> None:
         assert abrir().pessoa().get(cron["path"]).status_code == 200
         # No plano gratuito, mais de uma vez por dia no mesmo agendamento derruba o deploy.
         assert re.fullmatch(r"\d+ \d+ \* \* \*", cron["schedule"])
+
+
+# ---------------------------------------------------------------- chave do visitante
+
+CHAVE = "sk-proj-VISITANTE" + "a1B2_-" * 5
+COM_CHAVE = {"x-openai-key": CHAVE}
+
+
+def iniciar_com_chave(pessoa: TestClient) -> str:
+    resposta = pessoa.post("/api/investigacoes", json=PEDIDO, headers=COM_CHAVE)
+    assert resposta.status_code == 200, resposta.text
+    return str(eventos(resposta.text)[0][1]["id"])
+
+
+def test_com_a_propria_chave_nao_gasta_a_cota_nem_o_teto(abrir: Abrir) -> None:
+    demo = abrir(limites=Limites(por_dia=1, chamadas_por_dia=1))
+    pessoa = demo.pessoa()
+    iniciar_com_chave(pessoa)
+    iniciar_com_chave(pessoa)
+    iniciar(pessoa)  # a cota grátis continua inteira
+    assert codigo(pessoa.post("/api/investigacoes", json=PEDIDO))[1] == "ja_usou"
+    outra = demo.pessoa("198.51.100.1")
+    assert codigo(outra.post("/api/investigacoes", json=PEDIDO))[1] == "teto_diario"
+    iniciar_com_chave(pessoa)  # e, sem ela, a chave própria continua servindo
+    assert demo.chaves == [CHAVE, CHAVE, None, CHAVE]
+
+
+def test_chave_propria_tem_teto_para_proteger_o_banco(abrir: Abrir) -> None:
+    demo = abrir(limites=Limites(proprias_por_pessoa=1, proprias_por_dia=2))
+    iniciar_com_chave(demo.pessoa())
+    de_novo = demo.pessoa().post("/api/investigacoes", json=PEDIDO, headers=COM_CHAVE)
+    assert codigo(de_novo) == (429, "muitas_proprias")
+    iniciar_com_chave(demo.pessoa("198.51.100.1"))
+    terceira = demo.pessoa("198.51.100.2")
+    assert codigo(terceira.post("/api/investigacoes", json=PEDIDO, headers=COM_CHAVE)) == (
+        429,
+        "muitas_proprias",
+    )
+
+
+@pytest.mark.parametrize("ruim", ["minha-chave", "sk-curta", CHAVE + " x", "sk-" + "a" * 400])
+def test_chave_fora_do_formato_nao_gasta_nem_volta_na_resposta(abrir: Abrir, ruim: str) -> None:
+    demo = abrir()
+    resposta = demo.pessoa().post("/api/investigacoes", json=PEDIDO, headers={"x-openai-key": ruim})
+    assert codigo(resposta) == (422, "chave_invalida") and ruim not in resposta.text
+    assert not demo.chaves
+
+
+def test_quem_comeca_com_a_propria_chave_nunca_termina_com_a_da_demo(abrir: Abrir) -> None:
+    demo = abrir()
+    pessoa = demo.pessoa()
+    ident = iniciar_com_chave(pessoa)
+    assert pessoa.get(f"/api/investigacoes/{ident}").json()["chave_propria"] is True
+    assert codigo(aprovar(pessoa, ident)) == (422, "precisa_da_chave")
+    assert demo.chaves == [CHAVE]
+    pessoa.headers.update(COM_CHAVE)  # a recusa não perdeu a investigação
+    assert eventos(aprovar(pessoa, ident).text)[-1][0] == "relatorio"
+    assert demo.chaves == [CHAVE, CHAVE]
+
+
+def test_quem_comeca_de_graca_termina_de_graca(abrir: Abrir) -> None:
+    demo = abrir()
+    pessoa = demo.pessoa()
+    ident, _ = iniciar(pessoa)
+    assert pessoa.get(f"/api/investigacoes/{ident}").json()["chave_propria"] is False
+    pessoa.headers.update(COM_CHAVE)
+    aprovar(pessoa, ident)
+    assert demo.chaves == [None, None]
+
+
+def test_cancelar_nao_pede_a_chave_nem_usa_a_da_demo(abrir: Abrir) -> None:
+    demo = abrir()
+    pessoa = demo.pessoa()
+    ident = iniciar_com_chave(pessoa)
+    fim = pessoa.post(f"/api/investigacoes/{ident}/decisao", json={"acao": "cancelar"})
+    assert eventos(fim.text)[-1][1]["desfecho"] == "cancelada"
+    assert demo.chaves == [CHAVE]
+
+
+def test_sem_a_chave_da_demo_a_do_visitante_funciona(config: Config) -> None:
+    pessoa = Demo(replace(config, ao_vivo=False), modelo_feliz(), None).pessoa()
+    assert codigo(pessoa.post("/api/investigacoes", json=PEDIDO))[1] == "ao_vivo_indisponivel"
+    ident = iniciar_com_chave(pessoa)
+    pessoa.headers.update(COM_CHAVE)
+    assert eventos(aprovar(pessoa, ident).text)[-1][0] == "relatorio"
+
+
+class Rede:
+    """Faz o papel da OpenAI, que sempre recusa, e do LangSmith. Guarda tudo o que chega."""
+
+    def __init__(self, status: int) -> None:
+        self.openai: list[str] = []
+        self.langsmith: list[bytes] = []
+        rede = self
+
+        class Tratador(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                self._responder(200, {})
+
+            def do_POST(self) -> None:
+                corpo = self.rfile.read(int(self.headers.get("content-length") or 0))
+                if not self.path.startswith("/v1/"):
+                    rede.langsmith.append(str(self.headers).encode() + corpo)
+                    return self._responder(202, {})
+                chave = self.headers["authorization"].removeprefix("Bearer ")
+                rede.openai.append(chave)
+                # A OpenAI devolve um pedaço da chave na mensagem. O pior caso é ela inteira.
+                erro = {"message": f"Incorrect API key provided: {chave}", "code": "x"}
+                self._responder(status, {"error": erro})
+
+            def _responder(self, codigo: int, corpo: dict[str, Any]) -> None:
+                dados = json.dumps(corpo).encode()
+                self.send_response(codigo)
+                self.send_header("content-type", "application/json")
+                self.send_header("content-length", str(len(dados)))
+                self.send_header("x-should-retry", "false")
+                self.end_headers()
+                self.wfile.write(dados)
+
+            def log_message(self, format: str, *args: Any) -> None:
+                pass
+
+        self.servidor = ThreadingHTTPServer(("127.0.0.1", 0), Tratador)
+        self.url = f"http://127.0.0.1:{self.servidor.server_port}"
+        Thread(target=self.servidor.serve_forever, daemon=True).start()
+
+
+@pytest.fixture
+def rede(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Iterator[Rede]:
+    rede = Rede(request.param)
+    for nome, valor in {
+        "OPENAI_API_KEY": "sk-da-demo",
+        "OPENAI_BASE_URL": f"{rede.url}/v1",
+        "LANGSMITH_TRACING": "true",
+        "LANGSMITH_API_KEY": "ls-falsa",
+        "LANGSMITH_ENDPOINT": rede.url,
+    }.items():
+        monkeypatch.setenv(nome, valor)
+    monkeypatch.delenv("MODELO", raising=False)
+    langsmith_utils.get_env_var.cache_clear()  # type: ignore[attr-defined]
+    yield rede
+    rede.servidor.shutdown()
+    langsmith_utils.get_env_var.cache_clear()  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(
+    ("rede", "esperado"),
+    [
+        (401, "chave_recusada"),
+        (403, "chave_sem_acesso"),
+        (404, "chave_sem_acesso"),
+        (429, "chave_sem_credito"),
+    ],
+    indirect=["rede"],
+)
+def test_a_chave_so_chega_a_openai(
+    rede: Rede, esperado: str, config: Config, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Com o cliente real: a chave não fica no log, no banco, na resposta nem no LangSmith."""
+    caplog.set_level(logging.DEBUG)
+    pessoa = TestClient(criar_app(config), base_url="https://demo.test")
+    resposta = pessoa.post("/api/investigacoes", json=PEDIDO, headers=COM_CHAVE)
+    assert eventos(resposta.text)[-1] == (
+        "erro",
+        {"codigo": esperado, "mensagem": eventos(resposta.text)[-1][1]["mensagem"]},
+    )
+    assert set(rede.openai) == {CHAVE}
+
+    registros = "\n".join(
+        r.getMessage() + (logging.Formatter().formatException(r.exc_info) if r.exc_info else "")
+        for r in caplog.records
+    )
+    assert "FalhaComChaveDoVisitante" in registros  # a falha foi registrada, sem a chave
+    guardado = str(asyncio.run(_linhas(config)))
+    if not config.database_url:
+        arquivos = [p.read_bytes() for p in config.sqlite_path.parent.iterdir()]
+        guardado += b"".join(arquivos).decode("latin-1")
+        assert "checkout-mobile" in guardado
+    for lugar in (resposta.text, str(resposta.headers), registros, guardado):
+        assert "VISITANTE" not in lugar
+    assert rede.langsmith == []
+
+
+@pytest.mark.parametrize("rede", [401], indirect=True)
+def test_a_execucao_gratis_continua_no_langsmith(rede: Rede, config: Config) -> None:
+    """Prova que o teste acima enxerga o rastro quando ele existe."""
+    pessoa = TestClient(criar_app(config), base_url="https://demo.test")
+    pessoa.post("/api/investigacoes", json=PEDIDO)
+    assert set(rede.openai) == {"sk-da-demo"} and rede.langsmith
 
 
 # ---------------------------------------------------------------- configuração
