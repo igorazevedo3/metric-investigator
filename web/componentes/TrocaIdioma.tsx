@@ -7,15 +7,17 @@ export function TrocaIdioma({
   destino,
   texto,
   nome,
+  caminho = '',
 }: {
   destino: Idioma
   texto: string
   nome: string
+  caminho?: string
 }) {
   return (
     <a
       className="idioma"
-      href={`/${destino}`}
+      href={`/${destino}${caminho}`}
       hrefLang={destino}
       lang={destino === 'pt' ? 'pt-BR' : 'en'}
       aria-label={nome}

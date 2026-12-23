@@ -36,11 +36,16 @@ export async function* lerEventos(corpo: ReadableStream<Uint8Array>): AsyncGener
   }
 }
 
-async function* transmitir(rota: string, corpo: unknown, sinal: AbortSignal) {
+/** Vai no cabeçalho porque o corpo pode voltar em mensagens de erro. Um caractere que não cabe em
+ * cabeçalho vira %XX, e a API responde que a chave não é válida. */
+const comChave = (chave: string): Record<string, string> =>
+  chave.trim() ? { 'X-OpenAI-Key': encodeURIComponent(chave.trim()) } : {}
+
+async function* transmitir(rota: string, corpo: unknown, sinal: AbortSignal, chave: string) {
   const resposta = await conferir(
     await fetch(rota, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...comChave(chave) },
       body: JSON.stringify(corpo),
       signal: sinal,
     }),
@@ -51,8 +56,9 @@ async function* transmitir(rota: string, corpo: unknown, sinal: AbortSignal) {
 export function iniciar(
   pedido: { cenario: string; pergunta: string; idioma: Idioma },
   sinal: AbortSignal,
+  chave = '',
 ) {
-  return transmitir('/api/investigacoes', pedido, sinal)
+  return transmitir('/api/investigacoes', pedido, sinal, chave)
 }
 
 export function decidir(
@@ -60,8 +66,9 @@ export function decidir(
   acao: 'aprovar' | 'cancelar',
   hipoteses: HipoteseRevisada[],
   sinal: AbortSignal,
+  chave = '',
 ) {
-  return transmitir(`/api/investigacoes/${id}/decisao`, { acao, hipoteses }, sinal)
+  return transmitir(`/api/investigacoes/${id}/decisao`, { acao, hipoteses }, sinal, chave)
 }
 
 export async function buscar(id: string, sinal: AbortSignal): Promise<Tela> {

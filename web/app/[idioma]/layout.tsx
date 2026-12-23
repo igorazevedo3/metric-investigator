@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { Archivo, Spline_Sans_Mono } from 'next/font/google'
+import { Inter, Montserrat } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { TEXTOS } from '@/lib/textos'
 import { IDIOMAS, type Idioma } from '@/lib/tipos'
 import '../estilos.css'
 
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--fonte-texto' })
-const mono = Spline_Sans_Mono({ subsets: ['latin'], variable: '--fonte-conta' })
+const inter = Inter({ subsets: ['latin'], variable: '--fonte-texto' })
+const montserrat = Montserrat({ subsets: ['latin'], variable: '--fonte-titulo' })
 
 type Props = { children: ReactNode; params: Promise<{ idioma: string }> }
 
@@ -29,7 +29,7 @@ export default async function Layout({ children, params }: Props) {
   return (
     <html
       lang={idioma === 'pt' ? 'pt-BR' : 'en'}
-      className={`${archivo.variable} ${mono.variable}`}
+      className={`${inter.variable} ${montserrat.variable}`}
     >
       <body>{children}</body>
     </html>

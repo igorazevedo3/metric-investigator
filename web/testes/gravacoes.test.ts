@@ -111,6 +111,7 @@ test('recarregar durante a aprovação devolve as mesmas hipóteses', () => {
     evidencias: Object.values(pausa.evidencias),
     relatorio: null,
     uso: pausa.uso,
+    chave_propria: false,
   }
   const volta = restaurar(tela)
   assert.equal(volta.fase, 'aguardando')

@@ -71,4 +71,5 @@ export type Tela = {
   evidencias: Evidencia[]
   relatorio: Relatorio | null
   uso: Uso | null
+  chave_propria: boolean
 }

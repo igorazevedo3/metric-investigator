@@ -21,6 +21,21 @@ function reduzir(estado: Estado, acao: Acao): Estado {
   return acao.tipo === 'trocar' ? acao.estado : aplicar(estado, acao.evento)
 }
 
+/** Recusas que a chave do visitante resolve: a cota acabou, ou a chave precisa de conserto. */
+const PEDEM_CHAVE = new Set([
+  'ja_usou',
+  'muitas_tentativas',
+  'teto_diario',
+  'ao_vivo_indisponivel',
+  'chave_invalida',
+  'chave_recusada',
+  'chave_sem_credito',
+  'chave_sem_acesso',
+  'precisa_da_chave',
+])
+/** A API recusou antes de aceitar a decisão: dá para corrigir a chave e enviar de novo. */
+const ANTES_DA_DECISAO = new Set(['precisa_da_chave', 'chave_invalida'])
+
 /** O endereço guarda o que está aberto: recarregar ou enviar o link volta ao mesmo ponto. */
 export function marcarEndereco(partes: Record<string, string | null>) {
   const url = new URL(window.location.href)
@@ -38,11 +53,17 @@ export function useAoVivo(idioma: Idioma, textos: Textos) {
   const [pedido, setPedido] = useState<Pedido | null>(null)
   const [aviso, setAviso] = useState('')
   const [cenarios, setCenarios] = useState<Cenarios | null>(null)
+  /** A chave do visitante vive só aqui. Nunca vai para o endereço nem para o navegador guardar. */
+  const [chave, setChave] = useState('')
+  const [pedirChave, setPedirChave] = useState(false)
+  /** A investigação aberta começou com a chave do visitante, e a página foi recarregada. */
+  const [chaveDeNovo, setChaveDeNovo] = useState(false)
   const corrente = useRef<AbortController | null>(null)
 
   const explicar = useCallback(
     (erro: unknown) => {
       const recusa = erro instanceof Recusada ? erro.recusa : null
+      if (recusa && PEDEM_CHAVE.has(recusa.codigo)) setPedirChave(true)
       setAviso(recusa?.mensagem[idioma] ?? textos.erros.conexao)
     },
     [idioma, textos],
@@ -53,6 +74,11 @@ export function useAoVivo(idioma: Idioma, textos: Textos) {
     let terminou = false
     for await (const evento of fluxo) {
       if (sinal.aborted) return
+      // Um problema com a chave é da pessoa resolver: volta ao formulário, com o motivo.
+      if (evento.tipo === 'erro' && PEDEM_CHAVE.has(evento.dados.codigo)) {
+        marcarEndereco({ investigacao: null })
+        throw new Recusada(evento.dados)
+      }
       if (evento.tipo === 'etapa' && evento.dados.nome === 'inicio' && evento.dados.id) {
         marcarEndereco({ investigacao: evento.dados.id })
       }
@@ -72,6 +98,7 @@ export function useAoVivo(idioma: Idioma, textos: Textos) {
     corrente.current = controle
     setAviso('')
     setSessao(null)
+    setChaveDeNovo(false)
     despachar({ tipo: 'trocar', estado: VAZIO })
     marcarEndereco({ investigacao: null })
     return controle.signal
@@ -83,7 +110,7 @@ export function useAoVivo(idioma: Idioma, textos: Textos) {
     setPedido(novo)
     setSessao({ pergunta: novo.pergunta, idioma })
     try {
-      await consumir(iniciar({ ...novo, idioma }, sinal), sinal, 0)
+      await consumir(iniciar({ ...novo, idioma }, sinal, chave), sinal, 0)
       return true
     } catch (erro) {
       if (sinal.aborted) return true
@@ -119,12 +146,14 @@ export function useAoVivo(idioma: Idioma, textos: Textos) {
       despachar({ tipo: 'evento', evento: { tipo: 'hipoteses', dados: { hipoteses: proprias } } })
     }
     try {
-      await consumir(enviarDecisao(antes.id ?? '', acao, hipoteses, sinal), sinal, antes.ms)
+      await consumir(enviarDecisao(antes.id ?? '', acao, hipoteses, sinal, chave), sinal, antes.ms)
       return true
     } catch (erro) {
       if (sinal.aborted) return true
       explicar(erro)
-      const recusada = erro instanceof Recusada && erro.recusa !== null
+      const recusa = erro instanceof Recusada ? erro.recusa : null
+      if (recusa && ANTES_DA_DECISAO.has(recusa.codigo)) setChaveDeNovo(true)
+      const recusada = recusa !== null && !ANTES_DA_DECISAO.has(recusa.codigo)
       despachar({ tipo: 'trocar', estado: recusada ? { ...antes, fase: 'falhou' } : antes })
       return false
     }
@@ -140,6 +169,8 @@ export function useAoVivo(idioma: Idioma, textos: Textos) {
         const volta = restaurar(tela)
         setSessao({ pergunta: tela.pergunta ?? '', idioma: tela.idioma })
         despachar({ tipo: 'trocar', estado: volta })
+        // Recarregar apaga a chave, e quem começou com a sua termina com ela.
+        setChaveDeNovo(tela.chave_propria && tela.situacao === 'aguardando')
         if (tela.situacao === 'executando') setAviso(textos.erros.interrompida)
         return volta
       } catch (erro) {
@@ -182,6 +213,11 @@ export function useAoVivo(idioma: Idioma, textos: Textos) {
     pedido,
     cenarios,
     aviso: erro,
+    chave,
+    setChave,
+    pedirChave,
+    setPedirChave,
+    chaveDeNovo,
     investigar,
     decidir,
     abrir,

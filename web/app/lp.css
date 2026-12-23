@@ -1,0 +1,386 @@
+/* A apresentação do case. Usa as cores e as fontes definidas em estilos.css. */
+.lp .topo nav {
+  display: flex;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.lp .topo nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.lp .topo nav a:hover {
+  color: var(--causa-1);
+  text-decoration: underline;
+}
+
+.lp main {
+  padding: 0;
+}
+
+.lp section {
+  scroll-margin-top: var(--topo);
+}
+
+.faixa {
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 3vw, 2rem);
+}
+
+.faixa > div {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.faixa.clara {
+  background: var(--fundo);
+}
+
+.faixa.escura {
+  background: var(--escuro);
+  color: #cbd5e6;
+}
+
+.escura h1,
+.escura h2,
+.escura strong,
+.escura .assinatura {
+  color: #fff;
+}
+
+.escura :focus-visible {
+  outline-color: var(--destaque);
+}
+
+.lp h2 {
+  max-width: 26em;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+}
+
+.lp h3 {
+  font-family: var(--titulo);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.lp p {
+  text-wrap: pretty;
+}
+
+.lp .apoio {
+  color: var(--apoio);
+  font-size: 0.9375rem;
+}
+
+.lp .escura .apoio {
+  color: #a9b7cf;
+}
+
+/* Abertura */
+
+.heroi {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.heroi > * {
+  min-width: 0;
+}
+
+.etiqueta {
+  margin-bottom: 1rem;
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+.heroi h1 {
+  font-size: clamp(2.25rem, 5.6vw, 3.75rem);
+  font-weight: 800;
+}
+
+.heroi h1 span {
+  color: var(--destaque);
+}
+
+.chamada {
+  max-width: 34em;
+  margin: 1.25rem 0 1.75rem;
+  font-size: 1.1875rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid var(--destaque);
+  border-radius: 0.625rem;
+  background: var(--destaque);
+  color: var(--tinta);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botao:hover {
+  border-color: var(--causa-2);
+  background: var(--causa-2);
+}
+
+.botao.vazado {
+  border-color: #5a6e94;
+  background: none;
+  color: #fff;
+}
+
+.botao.vazado:hover {
+  border-color: #fff;
+}
+
+.botao.contorno {
+  border-color: var(--causa-1);
+  background: none;
+  color: var(--causa-1);
+}
+
+.botao.contorno:hover {
+  background: var(--causa-1);
+  color: #fff;
+}
+
+/* A mudança inteira, dividida entre as causas. É o resultado do produto, com dados reais. */
+.prova {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 1rem;
+  background: var(--tinta);
+}
+
+.lp .prova h2 {
+  font-size: 1.25rem;
+}
+
+.prova ul {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.prova li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+}
+
+.prova .nome::first-letter {
+  text-transform: uppercase;
+}
+
+.prova strong {
+  font-family: var(--titulo);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.trilha {
+  grid-column: 1 / -1;
+  height: 0.75rem;
+  border-radius: 0.375rem;
+  background: rgb(255 255 255 / 10%);
+}
+
+.trilha > span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0.375rem;
+}
+
+/* As mesmas cores de causa da demo, clareadas para o fundo escuro. */
+.trilha .causa-1 {
+  background: #6b8fc2;
+}
+
+.trilha .causa-2 {
+  background: var(--destaque);
+}
+
+.prova figcaption {
+  font-size: 0.875rem;
+}
+
+/* Blocos */
+
+.par {
+  display: grid;
+  gap: 2rem;
+}
+
+.par h2 + p {
+  max-width: 34em;
+  margin-top: 0.75rem;
+  color: var(--apoio);
+  font-size: 1.125rem;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.5rem 2rem;
+  margin: 2rem 0;
+}
+
+.numeros > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding-top: 1rem;
+  border-top: 3px solid var(--causa-1);
+}
+
+.numeros dd {
+  font-family: var(--titulo);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.numeros dt {
+  color: var(--apoio);
+}
+
+.ressalva {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 48rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--realce);
+}
+
+.ressalva a,
+.cartoes li a,
+.formas a {
+  color: var(--causa-1);
+  font-weight: 600;
+}
+
+.ressalva a {
+  width: fit-content;
+}
+
+.cartoes {
+  margin-top: 1.5rem;
+}
+
+.cartoes > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--linha);
+  border-radius: 1rem;
+}
+
+.cartoes ol,
+.cartoes ul {
+  flex: 1;
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.cartoes ol {
+  list-style: decimal;
+}
+
+.cartoes ul {
+  list-style: disc;
+}
+
+.cartoes li {
+  padding: 0.25rem 0;
+}
+
+.formas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.formas li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.formas p {
+  flex: 1;
+  color: var(--apoio);
+}
+
+.formas a {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  font-size: 0.9375rem;
+}
+
+.assinatura {
+  margin-bottom: 0.25rem;
+  font-family: var(--titulo);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.rodape nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@media (min-width: 56rem) {
+  .heroi {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+
+  .par {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 44rem) {
+  .lp .topo nav {
+    display: none;
+  }
+}

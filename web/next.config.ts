@@ -5,7 +5,15 @@ const config: NextConfig = {
   compress: false,
   async redirects() {
     const portugues = [{ type: 'header' as const, key: 'accept-language', value: 'pt.*' }]
+    // A demo já morou em /pt e /en. Um link antigo leva junto a conversa que estava aberta.
+    const daDemo = ['caso', 'investigacao', 'mensagem', 'tecnico'].map((key) => ({
+      source: '/:idioma(pt|en)',
+      has: [{ type: 'query' as const, key }],
+      destination: '/:idioma/demo',
+      permanent: false,
+    }))
     return [
+      ...daDemo,
       { source: '/', has: portugues, destination: '/pt', permanent: false },
       { source: '/', destination: '/en', permanent: false },
     ]
