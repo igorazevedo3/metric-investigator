@@ -16,9 +16,14 @@ from investigador.rotas import ERROS, criar_rotas
 logger = logging.getLogger(__name__)
 
 
+def _criar_modelo(chave: str | None) -> Modelo:
+    """Sem chave do visitante, vale a do ambiente."""
+    return ModeloLangChain(chave=chave)
+
+
 def criar_app(
     config: Config,
-    criar_modelo: Callable[[], Modelo] = ModeloLangChain,
+    criar_modelo: Callable[[str | None], Modelo] = _criar_modelo,
     limites: Limites | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Metric Investigator")

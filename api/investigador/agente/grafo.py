@@ -184,7 +184,8 @@ class _Agente:
                 if type(erro).__module__.startswith("langgraph"):
                     raise  # a pausa do LangGraph é implementada como exceção
                 logger.exception("falha na etapa %s", no.__name__)
-                _emitir("erro", {"tipo": type(erro).__name__})
+                codigo = getattr(erro, "codigo", None)
+                _emitir("erro", {"tipo": type(erro).__name__, "codigo": codigo})
                 return {"desfecho": "erro", "motivo": "falha ao consultar o modelo"}
 
         executar.__name__ = no.__name__

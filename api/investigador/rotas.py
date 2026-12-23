@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from collections.abc import AsyncIterator, Callable
+from contextlib import nullcontext
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any, NoReturn
@@ -15,6 +17,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tracers.langchain import wait_for_all_tracers
+from langsmith import tracing_context
 from pydantic import BaseModel, StringConstraints
 
 from investigador.agente.cli import PERGUNTAS
@@ -27,29 +30,71 @@ from investigador.armazenamento import abrir_checkpointer
 from investigador.config import Config
 from investigador.dados.base import Base, carregar
 from investigador.identidade import gravar_cookie, hash_do_ip, ler_visitante, novo_visitante
-from investigador.limites import Limites, Recusa, abrir_registro
+from investigador.limites import PROPRIA, Limites, Recusa, abrir_registro
 
 logger = logging.getLogger(__name__)
+
+# A chave vem no cabeçalho, e não no corpo: um erro de validação devolveria o corpo na resposta.
+CABECALHO_DA_CHAVE = "x-openai-key"
+FORMATO_DA_CHAVE = re.compile(r"sk-[A-Za-z0-9_-]{16,300}")
 
 ERROS: dict[str, tuple[int, str, str]] = {
     "ja_usou": (
         429,
         "Você já usou sua investigação ao vivo. Uma nova fica disponível em até 24 horas. "
-        "Os exemplos gravados continuam abertos.",
+        "Para continuar agora, use a sua chave da OpenAI.",
         "You have already used your live investigation. A new one becomes available within "
-        "24 hours. The recorded examples are still open.",
+        "24 hours. To continue now, use your own OpenAI key.",
     ),
     "muitas_tentativas": (
         429,
         "Você atingiu o limite de perguntas fora do escopo. Tente de novo em até 24 horas "
-        "ou veja os exemplos gravados.",
+        "ou use a sua chave da OpenAI.",
         "You have reached the limit of out-of-scope questions. Try again within 24 hours "
-        "or see the recorded examples.",
+        "or use your own OpenAI key.",
     ),
     "teto_diario": (
         429,
-        "A demo atingiu o limite de investigações ao vivo de hoje. Veja os exemplos gravados.",
-        "The demo has reached today's limit of live investigations. See the recorded examples.",
+        "A demo atingiu o limite de investigações ao vivo de hoje. "
+        "Para continuar agora, use a sua chave da OpenAI.",
+        "The demo has reached today's limit of live investigations. "
+        "To continue now, use your own OpenAI key.",
+    ),
+    "muitas_proprias": (
+        429,
+        "O limite de investigações com chave própria foi atingido. Tente de novo em até 24 horas "
+        "ou rode o projeto na sua máquina, sem limite.",
+        "The limit of investigations with your own key has been reached. Try again within "
+        "24 hours, or run the project on your machine, with no limit.",
+    ),
+    "chave_invalida": (
+        422,
+        "Isso não parece uma chave da OpenAI. Ela começa com sk- e não tem espaços.",
+        "This does not look like an OpenAI key. It starts with sk- and has no spaces.",
+    ),
+    "chave_recusada": (
+        401,
+        "A OpenAI recusou a chave. Confira se ela foi copiada inteira e se ainda vale.",
+        "OpenAI rejected the key. Check that you copied all of it and that it is still valid.",
+    ),
+    "chave_sem_credito": (
+        402,
+        "A OpenAI não aceitou a chamada. A conta pode estar sem crédito, ou a chave chegou ao "
+        "limite de gasto ou de uso.",
+        "OpenAI did not accept the call. The account may be out of credit, or the key has "
+        "reached its spend or usage limit.",
+    ),
+    "chave_sem_acesso": (
+        403,
+        "A sua chave não tem permissão para usar o modelo desta demo. Confira as permissões dela "
+        "na OpenAI.",
+        "Your key does not have permission to use this demo's model. Check its permissions "
+        "at OpenAI.",
+    ),
+    "precisa_da_chave": (
+        422,
+        "Esta investigação começou com a sua chave. Informe a chave de novo para continuar.",
+        "This investigation started with your key. Enter the key again to continue.",
     ),
     "ao_vivo_indisponivel": (
         503,
@@ -104,13 +149,23 @@ def _sse(tipo: str, dados: dict[str, Any]) -> str:
     return f"event: {tipo}\ndata: {json.dumps(dados, ensure_ascii=False)}\n\n"
 
 
+def _ler_chave(request: Request) -> str | None:
+    """A chave do visitante vale só para esta requisição. Não vai para o banco nem para o log."""
+    chave = request.headers.get(CABECALHO_DA_CHAVE, "").strip()
+    if not chave:
+        return None
+    if not FORMATO_DA_CHAVE.fullmatch(chave):
+        _recusar("chave_invalida")
+    return chave
+
+
 @lru_cache(maxsize=8)
 def _carregar(pasta: Path) -> Base:
     return carregar(pasta)
 
 
 def criar_rotas(
-    config: Config, criar_modelo: Callable[[], Modelo], limites: Limites | None = None
+    config: Config, criar_modelo: Callable[[str | None], Modelo], limites: Limites | None = None
 ) -> APIRouter:
     rotas = APIRouter(prefix="/api")
 
@@ -120,12 +175,20 @@ def criar_rotas(
         return {p.name: p for p in pastas}
 
     async def transmitir(
-        ident: str, cenario: str, idioma: Idioma, entrada: Any, usadas: int, nova: bool
+        ident: str,
+        cenario: str,
+        idioma: Idioma,
+        entrada: Any,
+        usadas: int,
+        nova: bool,
+        modelo_da_vez: Callable[[], Modelo],
+        propria: bool,
     ) -> AsyncIterator[str]:
         a_confirmar = nova
+        falha_da_chave: str | None = None
         try:
             yield _sse("etapa", {"nome": "inicio", "id": ident})
-            modelo = criar_modelo()
+            modelo = modelo_da_vez()
             alvo: RunnableConfig = {
                 "configurable": {"thread_id": ident},
                 "run_name": "investigacao",
@@ -136,20 +199,29 @@ def criar_rotas(
                     "versao_prompt": VERSAO,
                 },
             }
-            async with abrir_checkpointer(config) as salvador:
-                dados = _carregar(cenarios()[cenario])
-                grafo = montar_grafo(dados, modelo, Regras(), salvador, usadas)
-                async for evento in grafo.astream(entrada, alvo, stream_mode="custom"):
-                    if evento["tipo"] == "erro":
-                        continue  # detalhe técnico: fica no log, e o relatório diz que parou
-                    if evento["tipo"] == "hipoteses" and a_confirmar:
-                        # Antes de mostrar: fechar a página depois não devolve a execução.
-                        async with abrir_registro(config, limites) as registro:
-                            await registro.confirmar(ident)
-                        a_confirmar = False
-                    yield _sse(evento["tipo"], evento["dados"])
-                if (await grafo.aget_state(alvo)).next:
-                    yield _sse("etapa", {"nome": "aguardar_aprovacao"})
+            # O LangSmith é da demo. Quem usa a própria chave não deixa rastro nele.
+            rastro = tracing_context(enabled=False) if propria else nullcontext()
+            with rastro:
+                async with abrir_checkpointer(config) as salvador:
+                    dados = _carregar(cenarios()[cenario])
+                    grafo = montar_grafo(dados, modelo, Regras(), salvador, usadas)
+                    async for evento in grafo.astream(entrada, alvo, stream_mode="custom"):
+                        if evento["tipo"] == "erro":
+                            # Detalhe técnico: fica no log, e o relatório diz que parou.
+                            falha_da_chave = evento["dados"].get("codigo") or falha_da_chave
+                            continue
+                        if evento["tipo"] == "relatorio" and falha_da_chave:
+                            # Quem pode resolver é a pessoa: ela precisa saber o que houve.
+                            yield _sse("erro", _erro(falha_da_chave))
+                            continue
+                        if evento["tipo"] == "hipoteses" and a_confirmar:
+                            # Antes de mostrar: fechar a página depois não devolve a execução.
+                            async with abrir_registro(config, limites) as registro:
+                                await registro.confirmar(ident)
+                            a_confirmar = False
+                        yield _sse(evento["tipo"], evento["dados"])
+                    if (await grafo.aget_state(alvo)).next:
+                        yield _sse("etapa", {"nome": "aguardar_aprovacao"})
             if a_confirmar:
                 await devolver(ident)
         except Exception:
@@ -224,7 +296,8 @@ def criar_rotas(
 
     @rotas.post("/investigacoes")
     async def iniciar(pedido: Pedido, request: Request) -> StreamingResponse:
-        if not config.ao_vivo:
+        chave = _ler_chave(request)
+        if not config.ao_vivo and chave is None:
             _recusar("ao_vivo_indisponivel")
         if pedido.cenario not in cenarios():
             _recusar("cenario_desconhecido")
@@ -234,12 +307,27 @@ def criar_rotas(
         async with abrir_registro(config, limites) as registro:
             try:
                 ident = await registro.reservar(
-                    visitante, ip_hash, pedido.cenario, limitar=config.limites_ativos
+                    visitante,
+                    ip_hash,
+                    pedido.cenario,
+                    limitar=config.limites_ativos,
+                    propria=chave is not None,
                 )
             except Recusa as recusa:
                 _recusar(recusa.codigo)
         entrada = {"pergunta": pedido.pergunta, "idioma": pedido.idioma}
-        saida = resposta(transmitir(ident, pedido.cenario, pedido.idioma, entrada, 0, True))
+        saida = resposta(
+            transmitir(
+                ident,
+                pedido.cenario,
+                pedido.idioma,
+                entrada,
+                0,
+                True,
+                lambda: criar_modelo(chave),
+                chave is not None,
+            )
+        )
         gravar_cookie(config, saida, visitante)
         return saida
 
@@ -264,19 +352,26 @@ def criar_rotas(
             "evidencias": valores.get("evidencias", []),
             "relatorio": relatorio,
             "uso": valores.get("uso"),
+            "chave_propria": linha["situacao"] == PROPRIA,
         }
 
     @rotas.post("/investigacoes/{ident}/decisao")
     async def decidir(ident: UUID, decisao: Decisao, request: Request) -> StreamingResponse:
-        if not config.ao_vivo:
-            _recusar("ao_vivo_indisponivel")
         if decisao.acao == "aprovar" and not decisao.hipoteses:
             _recusar("sem_hipoteses")
         linha, estado = await ler(ident, request)
+        # Quem começou com a própria chave termina com ela. A da demo nunca entra no lugar.
+        propria = linha["situacao"] == PROPRIA
+        chave = _ler_chave(request) if propria else None
+        if not propria and not config.ao_vivo:
+            _recusar("ao_vivo_indisponivel")
         if linha["decidida_em"] is not None:
             _recusar("ja_decidida")
         if not _aguarda(estado):
             _recusar("nao_aguarda_decisao")
+        cancelar = decisao.acao == "cancelar"  # não chama o LLM, então não precisa de chave
+        if propria and chave is None and not cancelar:
+            _recusar("precisa_da_chave")
         async with abrir_registro(config, limites) as registro:
             if not await registro.decidir(str(ident)):
                 _recusar("ja_decidida")
@@ -289,6 +384,8 @@ def criar_rotas(
                 retomar(decisao),
                 valores["uso"].chamadas,
                 False,
+                _SemModelo if cancelar else lambda: criar_modelo(chave),
+                propria,
             )
         )
 
