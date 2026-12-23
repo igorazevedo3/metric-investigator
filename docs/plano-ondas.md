@@ -25,6 +25,7 @@ Critério de aceite não muda depois do fato. Se estiver errado, a onda para e o
 | 5. API e proteções | Rotas com streaming e limites da demo | must | 3 |
 | 6. Interface | App em PT e EN com exemplos gravados | must | 5 |
 | 7. Publicação | Demo no ar, README e clone testado | must | 4 e 6 |
+| 8. Página do case e chave do visitante | Apresentação no endereço principal e uso além da cota grátis | must | 7 |
 
 As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 
@@ -115,6 +116,18 @@ As ondas 4 e 5 podem andar em paralelo: não escrevem nos mesmos arquivos.
 - [x] Um CSV próprio roda alterando só os arquivos do cenário.
 - [x] O README em PT e EN traz resultados, limitações e o papel do Igor na orquestração.
 - [x] Uma busca por segredos no histórico do Git não encontra nada.
+
+### Onda 8: Página do case e chave do visitante
+
+**Objetivo:** quem chega entender a proposta e conseguir testar além da cota grátis, sem gastar a chave da demo.
+**Superfície:** `web/`, `api/investigador/` (`modelo.py`, `grafo.py`, `app.py`, `limites.py`, `rotas.py`), `api/tests/test_rotas.py`, README e `docs/`.
+
+- [x] `/pt` e `/en` abrem na página do case, e links antigos de investigação continuam funcionando.
+- [x] A cota grátis segue igual. Quando acaba, a tela oferece a chave do visitante, que não consome o teto da demo.
+- [x] A chave do visitante não é gravada em banco, log ou LangSmith, conferido por teste.
+- [x] Uma investigação iniciada com a chave do visitante nunca termina com a da demo.
+- [x] Cores, fontes, logo e assinatura seguem a IAMV.
+- [x] O `verify.sh` passa.
 
 ## 4. Contratos congelados a partir da onda 2
 

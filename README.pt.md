@@ -1,6 +1,6 @@
 # Metric Investigator
 
-[Read in English](README.md) · **[Abrir a demo](https://metric-investigator.vercel.app/pt)**
+[Read in English](README.md) · **[Ver o case](https://metric-investigator.vercel.app/pt)** · [Abrir a demo](https://metric-investigator.vercel.app/pt/demo)
 
 **Um agente que encontra a causa provável quando uma métrica de e-commerce muda. Em dados sintéticos, ele acertou 75 de 75 execuções dos evals, contra 54 de uma única chamada ao mesmo LLM.**
 
@@ -10,9 +10,16 @@
 - **Resultados.** Ele acertou 15 de 15 execuções com duas causas, e a chamada única não acertou nenhuma. Cada pergunta custa cerca de US$ 0,003 e leva 12 segundos (mediana).
 - **Limites.** Os evals cobrem só 25 casos, e a resposta é uma causa provável, não uma prova. Para quedas com uma causa só, uma chamada ao LLM é mais barata e acerta quase o mesmo.
 
+| Você quer | Comece por aqui |
+|---|---|
+| Entender o valor, sem código | [Página do case](https://metric-investigator.vercel.app/pt) e depois a [demo de dois minutos](https://metric-investigator.vercel.app/pt/demo) |
+| Avaliar a engenharia | [Modo técnico](https://metric-investigator.vercel.app/pt/demo?tecnico=1), [grafo do agente](api/investigador/agente/grafo.py), [evals](evals/README.md) e [registro de decisões](docs/decisoes.md) |
+| Fazer a sua pergunta | [Demo ao vivo](https://metric-investigator.vercel.app/pt/demo?caso=sua): uma execução grátis por dia e, depois, a [sua chave da OpenAI](#a-sua-chave-da-openai) |
+| Clonar e adaptar | [Rodar na sua máquina](#rodar-na-sua-máquina), [usar os seus dados](#usar-os-seus-dados) e [trocar a marca](#trocar-a-marca) |
+
 ![A resposta do agente, com o modo técnico aberto ao lado](docs/imagens/resposta.pt.png)
 
-A demo conta a história em cinco mensagens e leva uns dois minutos. Os exemplos são gravações de execuções reais, com um texto mais curto para a história. O original do agente fica a um clique. Também dá para rodar o agente ao vivo, uma vez por dia.
+A demo conta a história em cinco mensagens e leva uns dois minutos. Os exemplos são gravações de execuções reais, com um texto mais curto para a história. O original do agente fica a um clique. Também dá para rodar o agente ao vivo: uma vez por dia de graça, ou quantas precisar com a sua chave da OpenAI.
 
 ## Como funciona
 
@@ -137,7 +144,7 @@ Toda etapa de código seguiu o mesmo ciclo: critérios de aceite escritos antes,
 | Análises prontas, e o LLM só escolhe | O LLM escrever SQL | Seguro, rastreável e fácil de avaliar. Custo: só investiga o que elas cobrem |
 | Causa principal e contribuintes, com peso | Uma causa só | Quedas reais podem ter mais de uma. É onde a chamada única falha |
 | Publicar só com 80% de acerto e todo número rastreável | Publicar com qualquer nota | Os evals viram critério de lançamento. A meta foi definida antes do código |
-| Exemplos gravados, mais uma execução ao vivo por dia | Pedir a chave do visitante ou mostrar só gravações | Qualquer pessoa vê o valor sem configurar nada, e o gasto fica limitado |
+| Exemplos gravados e uma execução grátis por dia. Depois dela, a chave do visitante | Pedir a chave logo de início ou mostrar só gravações | Qualquer pessoa vê o valor sem configurar nada, o meu gasto fica limitado, e quem quer mais continua. No começo, eu tinha descartado a chave do visitante |
 | SQLite no clone e Supabase na demo | Banco externo para todos | Quem clona só precisa da chave da OpenAI |
 
 ### O que deu errado e mudou o caminho
@@ -150,6 +157,14 @@ Toda etapa de código seguiu o mesmo ciclo: critérios de aceite escritos antes,
 - **O banco e o primeiro deploy falharam cedo.** Uma das conexões do Supabase ignorava o schema do projeto, e o disco da Vercel é somente leitura. A prova de risco existia para isso.
 
 O [registro de decisões](docs/decisoes.md) tem a lista completa, com quem decidiu e o motivo.
+
+## A sua chave da OpenAI
+
+Depois da execução grátis, a demo aceita a sua chave. Uma investigação custa cerca de US$ 0,003, na sua conta.
+
+- **Ela não é gravada.** A chave fica na memória da página e some ao recarregar. Ela passa pelo servidor da demo a cada etapa, por HTTPS, e não vai para o banco, o log nem o LangSmith. Há [testes](api/tests/test_rotas.py) para isso.
+- **Ela nunca é trocada.** Uma investigação que começa com a sua chave só continua com ela.
+- **Crie uma chave só para isso,** com [validade curta e limite de gasto](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), e revogue no fim. Se preferir não enviar uma chave ao servidor de outra pessoa, rode o projeto na sua máquina.
 
 ## Rodar na sua máquina
 
@@ -178,7 +193,7 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Abra http://localhost:3000 e clique em "Prefere fazer a sua pergunta?". No clone não há limite de execuções, e o estado fica em um arquivo SQLite.
+Abra http://localhost:3000/pt/demo?caso=sua para fazer a sua pergunta. No clone não há limite de execuções, e o estado fica em um arquivo SQLite.
 
 Também funciona só pelo terminal:
 
@@ -228,6 +243,16 @@ Depois, reinicie a API, escolha a sua loja na página e cite a sua métrica na p
 
 **Privacidade:** o CSV fica na sua máquina, mas os totais por segmento e os eventos vão para a OpenAI. Não inclua dados pessoais.
 
+## Trocar a marca
+
+| O quê | Onde |
+|---|---|
+| Nome, assinatura e links | `web/lib/marca.ts` |
+| Cores | topo de `web/app/estilos.css` |
+| Fontes | `web/app/[idioma]/layout.tsx` |
+| Logo e ícone | `web/public/logo-iamv.png` e `web/app/icon.svg` |
+| Textos da página do case | `web/lib/textos-lp.ts` |
+
 ## Tecnologias
 
 | Parte | Com o quê |
@@ -259,4 +284,6 @@ Para publicar a sua própria versão, siga as seções 3 a 5 do [.env.example](.
 
 ## Licença
 
-[MIT](LICENSE). Feito por [Igor Vaz](https://www.linkedin.com/in/igor-vaz/).
+[MIT](LICENSE) para o código. O nome e o logo da IAMV Consulting não entram na licença: troque na sua cópia.
+
+Feito por [Igor Vaz](https://www.linkedin.com/in/igor-vaz/) · [IAMV Consulting](https://lp.iamv-consulting.com.br/).

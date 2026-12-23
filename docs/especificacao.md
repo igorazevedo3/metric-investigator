@@ -138,7 +138,8 @@ O progresso chega por SSE, com eventos tipados: `etapa`, `hipoteses`, `evidencia
 - **Sem corrida:** a execução é reservada antes da primeira chamada paga e confirmada ao gerar as hipóteses. Recusa por escopo devolve a reserva.
 - **Reformulação:** até 3 tentativas por pessoa.
 - **Teto diário:** 30 execuções e 90 perguntas, contando as recusadas **[P]**, nas últimas 24 horas, além do hard limit no projeto da OpenAI, que não é instantâneo.
-- **Teto atingido:** a pessoa vê o motivo e segue para os exemplos gravados.
+- **Teto atingido:** a pessoa vê o motivo e pode seguir com a própria chave da OpenAI ou com os exemplos gravados.
+- **Chave do visitante:** vale por requisição, no cabeçalho `X-OpenAI-Key`. Não é gravada em banco, log ou LangSmith. A investigação que começa com ela só continua com ela, e não conta nos limites acima. Teto próprio: 20 por pessoa e 300 no total, a cada 24 horas.
 - **Manipulação:** pergunta e hipótese são tratadas como dado, com tamanho limitado. As ferramentas só leem dados de exemplo, e nenhum segredo entra no prompt.
 - **Retenção:** investigações expiram em 24 horas. O conteúdo é apagado do banco na próxima investigação iniciada depois disso. A tela avisa que a pergunta é registrada no LangSmith.
 - **No clone:** limites de visitante desligados por padrão. Publicado na Vercel, ligados por padrão.
@@ -200,7 +201,7 @@ Os 25 casos também rodam em uma versão simples: uma única chamada ao LLM com 
 
 ## 10. Interface
 
-Uma página, em PT e EN, em formato de conversa com o agente:
+Duas páginas, em PT e EN. A primeira apresenta o case: problema, solução, resultado, como avaliar e como usar. A demo, em `/demo`, é uma conversa com o agente:
 
 1. **Abertura:** uma história coloca o visitante no papel de quem precisa explicar a queda. A opção de executar ao vivo fica logo abaixo.
 2. **Conversa:** cinco mensagens até a resposta, uma por vez, com um único próximo passo em destaque e um atalho para a conclusão. Ao vivo, mostra as etapas em tempo real e a revisão das hipóteses.
