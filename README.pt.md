@@ -282,6 +282,10 @@ Para publicar a sua própria versão, siga as seções 3 a 5 do [.env.example](.
 - **O limite da demo pode ser burlado** por quem troca de rede e de navegador. Há um teto diário para todos.
 - **Testado só no Chrome.** Safari, Firefox e leitores de tela ainda não foram testados.
 
+## Contribuir
+
+Forks e pull requests são bem-vindos: veja o [CONTRIBUTING.md](CONTRIBUTING.md#como-contribuir). Para avisar de um problema de segurança em particular, veja o [SECURITY.md](SECURITY.md#segurança).
+
 ## Licença
 
 [MIT](LICENSE) para o código. O nome e o logo da IAMV Consulting não entram na licença: troque na sua cópia.

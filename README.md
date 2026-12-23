@@ -284,6 +284,10 @@ To deploy your own version, follow sections 3 to 5 of [.env.example](.env.exampl
 - **The demo limit can be bypassed** by switching networks and browsers. There is a daily cap for everyone.
 - **Tested only in Chrome.** Safari, Firefox and screen readers have not been tested yet.
 
+## Contributing
+
+Forks and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem in private, see [SECURITY.md](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE) for the code. The IAMV Consulting name and logo are not included: replace them in your copy.
